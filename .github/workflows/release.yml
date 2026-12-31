@@ -24,8 +24,10 @@ jobs:
           sha256sum -c Cricket-macOS-arm64.zip.sha256
           gh release create "$GITHUB_REF_NAME" Cricket-macOS-arm64.zip Cricket-macOS-arm64.zip.sha256 \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "Cricket $GITHUB_REF_NAME" \
-            --generate-notes --notes "Offline dictation for Apple silicon Macs running macOS 14 or newer.
+            --generate-notes --notes "Private dictation powered by [Telegram’s TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) for Apple silicon Macs running macOS 14 or newer. Speech recognition stays on your Mac. No telemetry, account or external transcription server.
 
           Download **Cricket-macOS-arm64.zip**, extract it and move Cricket to Applications. Press **Option + Space** to start or finish.
+
+          [User guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/GUIDE.md) · [Memory and speed](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#memory-and-speed) · [Buy me a coffee](https://buymeacoffee.com/btopn)
 
           This is an ad hoc signed build without Apple notarization. [Installation, verification and source build instructions](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install)."

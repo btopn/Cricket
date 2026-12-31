@@ -82,7 +82,7 @@ You can start speaking before you pick a field. Click one while recording and Cr
 
 **Your microphone audio stays on your Mac.** Cricket has no analytics SDK, tracking service or account backend. Standard dictation makes no network requests. Audio goes to a temporary file that Cricket deletes after processing or discard. An abrupt exit can leave a temporary file.
 
-The two network features are optional. Your choice of destination app also matters.
+Model downloads and Rewrite are optional. The **Buy Me a Coffee** link in Settings opens your browser only when clicked. Your choice of destination app also matters.
 
 - **Model downloads** contact Hugging Face only when you request a pack.
 - **Rewrite** is optional and off by default. It sends text to the endpoint you choose. Use a local server to keep rewriting on your Mac.

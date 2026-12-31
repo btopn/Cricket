@@ -258,6 +258,23 @@ struct PanelView: View {
               Button("Clear history", role: .destructive) { recents.clear() }
             }
         }
+        if page != .recents {
+          Link(destination: URL(string: "https://buymeacoffee.com/btopn")!) {
+            HStack(spacing: 6) {
+              Image(systemName: "cup.and.saucer.fill")
+              Text("Buy Me a Coffee")
+              Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .semibold))
+            }
+            .font(.system(size: 12, weight: .medium))
+            .padding(.horizontal, 12).frame(height: SilverButton.height)
+            .background(.primary.opacity(0.06), in: Capsule())
+            .overlay(Capsule().strokeBorder(.primary.opacity(0.12)))
+            .contentShape(Capsule())
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel("Buy Me a Coffee")
+          .help("Open buymeacoffee.com/btopn in your browser")
+        }
         Button("Done") { dismiss() }.buttonStyle(SilverButton()).keyboardShortcut(
           .cancelAction)
       }.padding(.vertical, 20)

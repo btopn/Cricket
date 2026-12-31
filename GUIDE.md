@@ -6,7 +6,7 @@ Native macOS dictation with [Telegram TinyASR](https://huggingface.co/TelegramMe
 
 Cricket requires no account and collects no telemetry. There is no analytics switch because there is no analytics service. Ordinary dictation works offline from the first launch. The model catalog is included in the app.
 
-Two optional actions use a network connection. Downloading a pack contacts Hugging Face. Enabling Rewrite sends the transcript, expanded shortcuts and instructions to your configured service. Leave Rewrite off for local dictation, or use a local model server you trust. Cricket never uploads microphone audio.
+Two optional features use a network connection. The **Buy Me a Coffee** button beside Done in Settings opens the support page in your browser only when clicked. Downloading a pack contacts Hugging Face. Enabling Rewrite sends the transcript, expanded shortcuts and instructions to your configured service. Leave Rewrite off for local dictation, or use a local model server you trust. Cricket never uploads microphone audio.
 
 ## First use
 
