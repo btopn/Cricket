@@ -91,7 +91,7 @@ We haven’t compared both apps during identical dictation sessions. The [raw sa
 3. Click inside a note and try the shortcut. You can change it in **Settings → General**. To dictate without granting Accessibility, turn off Auto-Paste and copy the result from Recents.
 
 > [!IMPORTANT]
-> The downloadable build is ad hoc signed and has not been notarized by Apple. macOS may block it on first launch. If you trust the download, review the warning in **System Settings → Privacy & Security**. You can also [build from source](#build-from-source).
+> Releases through v0.1.2 are ad hoc signed and have not been notarized by Apple. macOS may block those versions on first launch. If you trust the download, review the warning in **System Settings → Privacy & Security**. You can also [build from source](#build-from-source).
 
 <details>
 <summary>Check the ZIP against the published SHA-256 checksum</summary>

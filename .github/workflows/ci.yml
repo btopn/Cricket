@@ -38,6 +38,8 @@ jobs:
           bash Tests/protection.sh
       - name: Package the tested application
         run: bash Runtime/package.sh
+      - name: Test hardened runtime and reject ad hoc distribution
+        run: bash Tests/distribution.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: startsWith(github.ref, 'refs/tags/v')
         with:

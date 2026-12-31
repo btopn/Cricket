@@ -110,3 +110,13 @@ Cricket loads a single model at a time and begins loading when recording starts.
 TinyASR and its model are Apache 2.0. Silero VAD is MIT. Licenses and the upstream README are bundled in Contents/Resources.
 
 To test Live Preview with the existing benchmark fixtures, run `python3 Tests/fixtures.py` after preparing the benchmark, then `CHECK_LIVE=1 bash Tests/lifecycle.sh`. This replays speech into a growing WAV, checks draft updates and cancellation, and compares the final text with preview disabled.
+
+### Publishing a Mac release
+
+A version tag runs the Release workflow and produces a tested, ad hoc CI artifact. A successful workflow means the artifact is ready for signing. Only the signing Mac publishes the download.
+
+1. Install a [Developer ID Application certificate](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/) with its private key in the login keychain. Set `APPLE_TEAM_ID` to the distribution team ID.
+2. Once per signing Mac, run `xcrun notarytool store-credentials Cricket --team-id "$APPLE_TEAM_ID" --apple-id "$APPLE_ID"` with your Apple Account email in `APPLE_ID`. Enter an app-specific password at the secure prompt. Set `NOTARY_PROFILE` to reuse a different Keychain profile.
+3. Increment both versions in Info.plist, commit and push the matching v-prefixed tag. From a clean checkout of that tag, run `bash Runtime/release.sh RUN_ID` using the successful Release workflow run ID within seven days.
+
+The script checks the tag, commit, workflow and ZIP checksum before signing. It enables the hardened runtime with microphone input, requests a secure timestamp, submits to Apple, and staples the accepted ticket to the app. It extracts the final ZIP and checks the team, signature, entitlements, ticket and Gatekeeper assessment before creating the GitHub release. The submission record stays under the ignored `.build` directory. Keep private keys and Apple credentials off GitHub.
