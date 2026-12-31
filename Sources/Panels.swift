@@ -263,12 +263,12 @@ struct PanelView: View {
             HStack(spacing: 6) {
               Image(systemName: "cup.and.saucer.fill")
               Text("Buy Me a Coffee")
-              Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .semibold))
             }
-            .font(.system(size: 12, weight: .medium))
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(.black)
             .padding(.horizontal, 12).frame(height: SilverButton.height)
-            .background(.primary.opacity(0.06), in: Capsule())
-            .overlay(Capsule().strokeBorder(.primary.opacity(0.12)))
+            .background(Color(red: 1, green: 221.0 / 255, blue: 0), in: Capsule())
+            .overlay(Capsule().strokeBorder(.black.opacity(0.12)))
             .contentShape(Capsule())
           }
           .buttonStyle(.plain)

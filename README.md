@@ -16,23 +16,73 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-48505c"></a>
 </p>
 
-# Cricket
+# Cricket · Offline dictation for Mac
 
-**Private voice dictation for Apple silicon, powered by [Telegram’s TinyASR](https://huggingface.co/TelegramMessenger/TinyASR).** Speech recognition runs entirely on your Mac. No account, no telemetry, no external transcription server. The speech model is in the download, so even your first dictation works offline.
+Cricket is a **free, open-source Superwhisper alternative** for Apple silicon Macs running macOS 14 or later. [Telegram’s TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) turns speech into text on your Mac, even on the first launch. No account, subscription, telemetry or external transcription server.
 
-Press <kbd>⌥ Option</kbd> + <kbd>Space</kbd>, speak, then press it again to paste. Close the window and keep just a floating dot and a menu bar icon.
+![Press Option and Space, say “Meet at eight.” and press the shortcut again to paste those words at the cursor.](docs/images/shortcut.png)
+
+Click in a text field and press <kbd>⌥ Option</kbd> + <kbd>Space</kbd> to start. Press it again to paste with Auto-Paste enabled. Close the main window to keep just the floating dot and menu bar icon.
+
+[Install Cricket](#install) · [Privacy](#what-leaves-your-mac) · [Memory and speed](#memory-and-speed) · [Cricket vs Superwhisper](#cricket-vs-superwhisper)
+
+## How live dictation works
+
+![Cricket showing a two-line preview of a sample dictation and the floating waveform](docs/images/flow.png)
+
+Turn on **Live Preview** to see the latest two lines in Cricket. With Auto-Paste enabled, turn on **Type as You Speak** to stream a draft into a supported text field. Both options start off.
+
+You can start speaking before you pick a field. Click one while recording and Cricket inserts the draft so far. As you keep talking, words and punctuation can change. Moving your cursor or editing the draft stops live updates. [How live typing handles focus and discard](GUIDE.md#type-as-you-speak)
+
+## Language packs and voice commands
+
+![Light mode shows the TinyASR pack library and .tzf import. Dark mode shows a shortcut that expands “quick thanks” to “Thanks for the update!”](docs/images/settings.png)
+
+**Choose a voice model.** English is selected by default. The bundled pack also supports Russian and Ukrainian. Browse 38 [TinyASR packs](MODELS.md), download the ones you need, or import a compatible local `.tzf` file.
+
+**Teach Cricket your vocabulary.** Add names and technical terms. Say “new paragraph” to format a note, or map a phrase like “quick thanks” to “Thanks for the update!”
+
+**Keep the controls small.** Drag the dot anywhere. Hover for Finish and Discard. Choose a persistent waveform, follow the system appearance, or adjust the recording tones.
+
+**Choose what to remember.** Recents defaults to your current session. Set an expiry from one hour to a year, or keep entries indefinitely. [Lock Recents](GUIDE.md#lock-recents) adds local encryption and Touch ID on supported Macs.
+
+## Why TinyASR?
+
+The bundled 38.3 MB speech pack lets you dictate offline. TinyASR works in two passes. The first produces a running draft. When you finish, the second uses the entire recording to resolve words and punctuation. Try saying a sentence with a long pause in the middle and watch how the ending changes.
+
+Cricket uses the [4-bit TinyASR models](https://huggingface.co/TelegramMessenger/TinyASR/tree/main/models) and [Silero VAD](https://github.com/snakers4/silero-vad) for speech detection. It loads one pack at a time and lets macOS reclaim unused model pages. In the same [80-clip English test](Benchmark/Cricket.md), the original and optimized runtimes made **73 word errors each** across 1,298 words.
+
+## What leaves your Mac?
+
+**Your microphone audio stays on your Mac.** Cricket has no analytics SDK, tracking service or account backend. Standard dictation makes no network requests. Audio goes to a temporary file that Cricket deletes after processing or discard. An abrupt exit can leave a temporary file.
+
+Model downloads and Rewrite are optional. The **Buy Me a Coffee** link in Settings opens your browser only when clicked. Your choice of destination app also matters.
+
+- **Model downloads** contact Hugging Face only when you request a pack.
+- **Rewrite** is optional and off by default. It sends text to the endpoint you choose. Use a local server to keep rewriting on your Mac.
+- **Auto-Paste** replaces your clipboard. Live typing shares provisional text with the destination app, which may save or sync it before you finish. Locking Recents cannot erase those copies.
+
+[Privacy and retention details](GUIDE.md#recents-and-privacy) · [Touch ID verification](GUIDE.md#verify-on-your-mac)
+
+## Memory and speed
 
 | Bundled speech pack | Warm transcription | Peak memory in replay | Extended test |
 | :---: | :---: | :---: | :---: |
 | **38.3 MB** | **68 ms** | **96.8 MB** | **1,600 dictations** |
 
-[How we measured these numbers](#memory-and-speed) · [Cricket vs Superwhisper](#cricket-vs-superwhisper) · [Privacy details](#what-leaves-your-mac)
+On an M4 Pro with 24 GB of memory, Cricket’s [full-app replay](Benchmark/Cricket.md) measured **57 MB** at warm idle, **96.8 MB** peak physical footprint and **68 ms** median warm transcription time on short clips. These measurements used prerecorded speech with Auto-Paste and Rewrite off. Usage varies by workload, model and hardware.
 
-## Why TinyASR?
+In a separate [1,600-dictation test](Benchmark/soak.txt), memory went from **54.8 MB** after the first 80 clips to **56.3 MB** after the last 80. Peak physical footprint across that extended test, including settings and long recordings, was **93.8 MB**. Actual memory can exceed these measurements.
 
-TinyASR listens in two passes. The first produces a running draft. When you finish, the second uses the entire recording to resolve words and punctuation. Try saying a sentence with a long pause in the middle and watch how the ending changes.
+[View the measurements](Benchmark/Cricket-results.txt) · [Compare TinyASR with English-only Whisper](Benchmark/README.md)
 
-Cricket uses the [4-bit TinyASR models](https://huggingface.co/TelegramMessenger/TinyASR/tree/main/models) and [Silero VAD](https://github.com/snakers4/silero-vad) for speech detection. It loads one pack at a time and lets macOS reclaim unused model pages. In the same [80-clip English test](Benchmark/Cricket.md), the original and optimized runtimes made **73 word errors each** across 1,298 words.
+### Cricket vs Superwhisper
+
+![Fresh idle memory on one M4 Pro over 60 seconds. Cricket 0.1.0 used 26.0 MB and Superwhisper 3.9.1 used 33.1 MB.](docs/images/memory.png)
+
+At fresh idle on this Mac, Cricket 0.1.0 used **26.0 MB** and Superwhisper 3.9.1 used **33.1 MB** by median physical footprint. We sampled both main processes together for one minute before dictating. In a separate check, an already-used Cricket session measured 67.0 MB alongside a fresh Superwhisper session at 39.5 MB. Launch state matters.
+
+We haven’t compared both apps during identical dictation sessions. The [raw samples and method](Benchmark/Idle.md) cover idle memory only.
 
 ## Install
 
@@ -55,59 +105,6 @@ shasum -a 256 -c Cricket-macOS-arm64.zip.sha256
 The expected result is `Cricket-macOS-arm64.zip: OK`. This checks the file against the release asset. It does not establish the developer’s identity.
 
 </details>
-
-## See the words arrive
-
-![Cricket showing a two-line preview of a sample dictation and the floating waveform](docs/images/flow.png)
-
-Turn on **Live Preview** to see the latest two lines in Cricket. With Auto-Paste enabled, turn on **Type as You Speak** to stream a draft into a supported text field. Both options start off.
-
-You can start speaking before you pick a field. Click one while recording and Cricket inserts the draft so far. As you keep talking, words and punctuation can change. Moving your cursor or editing the draft stops live updates. [How live typing handles focus and discard](GUIDE.md#type-as-you-speak)
-
-## Make it yours
-
-<img align="right" src="docs/images/models.png" alt="Cricket’s searchable TinyASR model library and local import button" width="39%">
-
-**Choose a voice model.** English is selected by default. The bundled pack also supports Russian and Ukrainian. Browse 38 [TinyASR packs](MODELS.md), download the ones you need, or import a compatible local `.tzf` file.
-
-**Teach Cricket your vocabulary.** Add names and technical terms. Say “new paragraph” to format a note, or map a phrase like “quick thanks” to a reply you use often.
-
-**Keep the controls small.** Drag the dot anywhere. Hover for Finish and Discard. Choose a persistent waveform, follow the system appearance, or adjust the recording tones.
-
-**Choose what to remember.** Recents defaults to your current session. Set an expiry from one hour to a year, or keep entries indefinitely. [Lock Recents](GUIDE.md#lock-recents) adds local encryption and Touch ID on supported Macs.
-
-<br clear="right">
-
-## What leaves your Mac?
-
-**Your microphone audio stays on your Mac.** Cricket has no analytics SDK, tracking service or account backend. Standard dictation makes no network requests. Audio goes to a temporary file that Cricket deletes after processing or discard. An abrupt exit can leave a temporary file.
-
-Model downloads and Rewrite are optional. The **Buy Me a Coffee** link in Settings opens your browser only when clicked. Your choice of destination app also matters.
-
-- **Model downloads** contact Hugging Face only when you request a pack.
-- **Rewrite** is optional and off by default. It sends text to the endpoint you choose. Use a local server to keep rewriting on your Mac.
-- **Auto-Paste** replaces your clipboard. Live typing shares provisional text with the destination app, which may save or sync it before you finish. Locking Recents cannot erase those copies.
-
-[Privacy and retention details](GUIDE.md#recents-and-privacy) · [Touch ID verification](GUIDE.md#verify-on-your-mac)
-
-## Memory and speed
-
-On an M4 Pro with 24 GB of memory, Cricket’s [full-app replay](Benchmark/Cricket.md) measured **57 MB** at warm idle, **96.8 MB** peak physical footprint and **68 ms** median warm transcription time on short clips. These measurements used prerecorded speech with Auto-Paste and Rewrite off. Usage varies by workload, model and hardware.
-
-In a separate [1,600-dictation test](Benchmark/soak.txt), memory went from **54.8 MB** after the first 80 clips to **56.3 MB** after the last 80. Peak physical footprint across that extended test, including settings and long recordings, was **93.8 MB**. Actual memory can exceed these measurements.
-
-[View the measurements](Benchmark/Cricket-results.txt) · [Compare TinyASR with English-only Whisper](Benchmark/README.md)
-
-### Cricket vs Superwhisper
-
-| Fresh launch, idle | Median physical footprint |
-| --- | ---: |
-| Cricket 0.1.0 | **26.0 MB** |
-| Superwhisper 3.9.1 | **33.1 MB** |
-
-Cricket used **7.1 MB less memory** at fresh idle on this Mac, about 21% less. We sampled both main processes together for one minute before dictating. In a separate check, an already-used Cricket session measured 67.0 MB alongside a fresh Superwhisper session at 39.5 MB. Launch state matters.
-
-We haven’t compared both apps during identical dictation sessions. The [raw samples and method](Benchmark/Idle.md) cover idle memory only.
 
 ## Build from source
 

@@ -40,7 +40,72 @@ function Flow(){
     </div>
   </AbsoluteFill>
 }
+
+const graphite = 'radial-gradient(ellipse at 32% -40%, #48505c, #191b21 54%, #090a0e)';
+const type = {fontFamily:font, letterSpacing:-1, color:'white'};
+const keycap = {
+  height:114, padding:'0 32px',display:'grid',placeItems:'center',borderRadius:26,
+  fontSize:43,background:'linear-gradient(#494c53,#202228)',border:'2px solid #70737b',
+  boxShadow:'inset 0 2px 1px #ffffff40, 0 8px 0 #121418,0 18px 28px #0008',
+};
+
+function Shortcut(){
+  const steps = [
+    ['Press to start', <div style={{display:'flex',gap:16}}>
+      <span style={{...keycap,fontSize:60}}>⌥</span><span style={keycap}>Space</span>
+    </div>],
+    ['Say “Meet at eight.”', <div style={{borderRadius:90,background:'#0c0d10',boxShadow:'0 20px 45px #0007'}}>
+      <Img src={shot('pill')} style={{display:'block',width:328}}/>
+    </div>],
+    ['Press again to paste', <div style={{display:'flex',alignItems:'center',fontSize:46,letterSpacing:-1.8}}>
+      Meet at eight.<span style={{width:4,height:61,background:'#ffda26',marginLeft:6}}/>
+    </div>],
+  ];
+  return <AbsoluteFill style={{...type,background:graphite,display:'flex',flexDirection:'row',padding:'0 35px'}}>
+    {steps.map(([label,visual],i)=><div key={label} style={{position:'relative',flex:1,textAlign:'center'}}>
+      <div style={{height:246,paddingTop:28,display:'grid',placeItems:'center'}}>{visual}</div>
+      <div style={{fontSize:36,fontWeight:500}}>{label}</div>
+      {i<2 && <div style={{...place(490,99,40),fontSize:58,color:'#8b909a'}}>→</div>}
+    </div>)}
+  </AbsoluteFill>
+}
+
+function Settings(){
+  return <AbsoluteFill style={{...type,background:'linear-gradient(115deg,#edf0f4,#9099a6 49%,#424853 72%,#111216)'}}>
+    <Silk light/>
+    {['models','commands'].map((name,i)=><div key={name} style={{...place(74+i*762,56,690)}}>
+      <div style={{fontSize:46,letterSpacing:-2,fontWeight:600,color:i?'white':'#14161b',marginBottom:35}}>
+        {i?'Turn a phrase into a reply':'Choose a language pack'}
+      </div>
+      <Img src={shot(name)} style={{...windowStyle,width:'100%',borderRadius:22,display:'block'}}/>
+    </div>)}
+  </AbsoluteFill>
+}
+
+function Memory(){
+  return <AbsoluteFill style={{...type,background:graphite,padding:'56px 84px'}}>
+    <div style={{fontSize:56,fontWeight:600,letterSpacing:-2.4}}>Memory at fresh idle</div>
+    <div style={{color:'#c4c8cf',fontSize:31,marginTop:12,marginBottom:34}}>
+      M4 Pro · Median physical footprint of each main process over 60 seconds
+    </div>
+    {[['Cricket','0.1.0',26],['Superwhisper','3.9.1',33.1]].map(([name,version,mb],i)=>
+      <div key={name} style={{display:'flex',alignItems:'center',height:92,fontSize:36}}>
+        <div style={{width:365,fontWeight:500}}>{name} <span style={{fontSize:27,color:'#b9bdc5'}}>{version}</span></div>
+        <div style={{width:820}}>
+          <div style={{height:42,width:mb*24,borderRadius:10,background:i?'linear-gradient(90deg,#626875,#9fa6b2)':'linear-gradient(90deg,#b9c0cb,#fff)',boxShadow:'inset 0 2px 2px #fff4'}}/>
+        </div>
+        <div style={{marginLeft:'auto',fontSize:44,fontWeight:500}}>{mb.toFixed(1)} MB</div>
+      </div>)}
+  </AbsoluteFill>
+}
+
 function Root(){
-  return <><Still id="Hero" width={1600} height={640} component={Hero}/><Still id="Flow" width={1600} height={640} component={Flow}/></>
+  return <>
+    <Still id="Hero" width={1600} height={640} component={Hero}/>
+    <Still id="Shortcut" width={1600} height={364} component={Shortcut}/>
+    <Still id="Flow" width={1600} height={640} component={Flow}/>
+    <Still id="Settings" width={1600} height={902} component={Settings}/>
+    <Still id="Memory" width={1600} height={440} component={Memory}/>
+  </>
 }
 registerRoot(Root);
