@@ -1,0 +1,70 @@
+{
+  "fill" : {
+    "automatic-gradient" : "extended-srgb:0.04800,0.05100,0.06100,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "Leg.svg",
+          "name" : "Jumping leg"
+        },
+        {
+          "image-name" : "Head.svg",
+          "name" : "Head and antennae"
+        }
+      ],
+      "name" : "Silver",
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.65
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.38
+      }
+    },
+    {
+      "layers" : [
+        {
+          "image-name" : "Wing.svg",
+          "name" : "Folded wing"
+        }
+      ],
+      "name" : "Wing",
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.55
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.2
+      }
+    },
+    {
+      "layers" : [
+        {
+          "image-name" : "Foreleg.svg",
+          "name" : "Foreleg"
+        }
+      ],
+      "name" : "Foreleg",
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.55
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.2
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [
+      "macOS"
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+Cricket modifies TinyASR memory allocation, weight storage, scratch buffers,
+convolution and attention execution. See Runtime/tinyasr.patch in Cricket's source.

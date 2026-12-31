@@ -1,0 +1,480 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -46,6 +46,9 @@
+ mod context;
+ mod fbank;
+ mod kernels;
++// Modified by Cricket for reclaimable packed weights.
++#[allow(unsafe_code)]
++mod weights;
+ pub mod lid;
+ mod model;
+ #[cfg(feature = "c-api")]
+--- a/src/model.rs
++++ b/src/model.rs
+@@ -17,7 +17,7 @@
+ use crate::compat::F32Ext;
+ use crate::fbank::{BINS, Fbank};
+ use crate::pool::{copy, give, zeros};
+-use crate::kernels::{Linear, Packed, Quant, QuantF, Weight, exp, gemm_attn_qk, gemm_attn_wv, ln, sigmoid, tanh};
++use crate::kernels::{Linear, Packed, Quant, QuantF, Weight, exp, gemm_attn_qk_into, gemm_attn_wv, ln, sigmoid, tanh};
+ 
+ // ---------------------------------------------------------------------------------------------- weights
+ 
+@@ -580,6 +580,13 @@
+             all
+         }
+     }
++}
++
++// The dot-product path already quantizes each row in groups of 64 before
++// multiplying V. Keep those exact codes and scales once for all three uses.
++enum AttentionHead {
++    Dense(Vec<f32>),
++    Dot(Vec<i8>, Vec<f32>),
+ }
+ 
+ struct AttnWeights {
+@@ -594,7 +601,7 @@
+     /// Attention weights heads x t x (left + t). `keys`: cached keys (left x heads*qd), updated.
+     /// `masked`: key slots to ignore (len left + t).
+     /// `pe`: encodings of the relative positions -(left + t - 1) ..= t - 1 (`rel_pes`, the same for every layer).
+-    fn apply(&self, x: &[f32], t: usize, keys: Option<&mut Vec<f32>>, left: usize, masked: &[bool], pe: &[f32]) -> Vec<f32> {
++    fn apply(&self, x: &[f32], t: usize, keys: Option<&mut Vec<f32>>, left: usize, masked: &[bool], pe: &[f32]) -> Vec<AttentionHead> {
+         let (h, qd, pd) = (self.heads, self.qd, self.pd);
+         let y = self.in_proj.apply(x, t);
+         let w = y.len() / t;
+@@ -608,17 +615,9 @@
+         // projected encodings of relative positions -(left + t - 1) ..= t - 1
+         let np = left + 2 * t - 1;
+         let p = self.pos.apply(pe, np);
+-        let mut out = zeros(h * t * tk);
+-        // heads: one task each
+-        crate::par::chunks_mut(&mut out, t * tk, h * t * tk * (qd + pd), |hh, out| {
+-            let (mut qh, mut pt) = (zeros(t * qd), zeros(pd * np));
+-            // content scores: Q_h (t x qd) K_h^T, as one product
+-            for i in 0..t {
+-                qh[i * qd..(i + 1) * qd].copy_from_slice(&y[i * w + hh * qd..i * w + (hh + 1) * qd]);
+-            }
+-            let sc = gemm_attn_qk(&qh, t, &k, tk, qd, qdim, hh * qd);
+-            out.copy_from_slice(&sc);
+-            give(sc);
++        let dot = t >= 128 && tk >= 128 && crate::kernels::path() == crate::kernels::Path::Dot;
++        let out = crate::par::map(h, h * t * tk * (qd + pd), |hh| {
++            let mut pt = zeros(pd * np);
+             // position scores: query i, key j sees relative position row n = t - 1 - i + j; with P_h transposed
+             // (pd x np) each query adds pd contiguous runs
+             for n in 0..np {
+@@ -626,21 +625,50 @@
+                     pt[c * np + n] = p[n * h * pd + hh * pd + c];
+                 }
+             }
+-            for i in 0..t {
+-                let row = &mut out[i * tk..(i + 1) * tk];
+-                let n0 = t - 1 - i;
+-                for c in 0..pd {
+-                    let pq = y[i * w + 2 * qdim + hh * pd + c];
+-                    row.iter_mut().zip(&pt[c * np + n0..c * np + n0 + tk]).for_each(|(r, v)| *r += pq * v);
++            // All tiles must have at least 128 rows on the integer path
++            // so the QK kernel uses the same precision as the untiled pass.
++            let tiles = if dot { t.div_ceil(256) } else { 1 };
++            let padded = tk.next_multiple_of(64);
++            let mut codes = vec![0i8; if dot { t * padded } else { 0 }];
++            let mut scales = vec![0f32; codes.len() / 64];
++            for tile in 0..tiles {
++                let first = tile*t/tiles;
++                let count = (tile+1)*t/tiles-first;
++                let mut qh = zeros(count * qd);
++                for i in 0..count {
++                    let start = (first+i)*w + hh*qd;
++                    qh[i*qd..(i+1)*qd].copy_from_slice(&y[start..start+qd]);
+                 }
+-                for (r, &m) in row.iter_mut().zip(masked) {
+-                    if m {
+-                        *r = -1000.0;
++                let mut scores = crate::pool::any(count * tk);
++                gemm_attn_qk_into(&qh, count, &k, tk, qd, qdim, hh * qd, &mut scores);
++                give(qh);
++                for (j, row) in scores.chunks_exact_mut(tk).enumerate() {
++                    let i = first+j;
++                    let n0 = t-1-i;
++                    for c in 0..pd {
++                        let pq = y[i * w + 2 * qdim + hh * pd + c];
++                        row.iter_mut().zip(&pt[c * np + n0..c * np + n0 + tk]).for_each(|(r, v)| *r += pq * v);
+                     }
++                    for (r, &m) in row.iter_mut().zip(masked) {
++                        if m {
++                            *r = -1000.0;
++                        }
++                    }
++                    crate::kernels::softmax_inplace(row);
+                 }
+-                crate::kernels::softmax_inplace(row);
++                if !dot {
++                    give(pt);
++                    return AttentionHead::Dense(scores);
++                }
++                // Pack directly into the final buffers. Only the last
++                // group in a row can need padding.
++                crate::kernels::pack_attention(&scores, tk,
++                    &mut codes[first*padded..(first+count)*padded],
++                    &mut scales[first*padded/64..(first+count)*padded/64]);
++                give(scores);
+             }
+-            [qh, pt].into_iter().for_each(give);
++            give(pt);
++            AttentionHead::Dot(codes,scales)
+         });
+         [y, k, p].into_iter().for_each(give);
+         out
+@@ -707,12 +735,15 @@
+ }
+ 
+ /// out (t x heads*d): per head, weights (t x tk) times values (tk x heads*d, head slice).
+-fn weighted(wts: &[f32], heads: usize, t: usize, tk: usize, v: &[f32], d: usize) -> Vec<f32> {
++fn weighted(wts: &[AttentionHead], heads: usize, t: usize, tk: usize, v: &[f32], d: usize) -> Vec<f32> {
+     let vd = v.len() / tk;
+     let mut out = zeros(t * heads * d);
+     // heads: one task each
+     let per_head = crate::par::map(heads, heads * t * tk * d, |hh| {
+-        gemm_attn_wv(&wts[hh * t * tk..(hh + 1) * t * tk], t, tk, v, d, vd, hh * d)
++        match &wts[hh] {
++            AttentionHead::Dense(values) => gemm_attn_wv(values,t,tk,v,d,vd,hh*d),
++            AttentionHead::Dot(q,scales) => crate::kernels::gemm_attn_prepacked(&[],t,tk,v,d,vd,hh*d,Some((q,scales))),
++        }
+     });
+     for (hh, o) in per_head.iter().enumerate() {
+         for i in 0..t {
+@@ -731,7 +762,7 @@
+ 
+ impl SelfAttn {
+     /// x += SelfAttn(x).
+-    fn add_to(&self, x: &mut [f32], t: usize, wts: &[f32], tk: usize, cache: Option<&mut Vec<f32>>) {
++    fn add_to(&self, x: &mut [f32], t: usize, wts: &[AttentionHead], tk: usize, cache: Option<&mut Vec<f32>>) {
+         let v = cat_cache(cache, self.inp.apply(x, t));
+         let d = self.inp.n() / self.heads;
+         let o = weighted(wts, self.heads, t, tk, &v, d);
+@@ -750,7 +781,7 @@
+ 
+ impl NonlinAttn {
+     /// x += NonlinAttn(x). Uses head 0 of the attention weights.
+-    fn add_to(&self, x: &mut [f32], t: usize, wts: &[f32], tk: usize, cache: Option<&mut Vec<f32>>) {
++    fn add_to(&self, x: &mut [f32], t: usize, wts: &[AttentionHead], tk: usize, cache: Option<&mut Vec<f32>>) {
+         let hid = self.hid;
+         let z = self.inp.apply(x, t);
+         let mut xs = zeros(t * hid);
+@@ -765,7 +796,7 @@
+             });
+         });
+         let xs = cat_cache(cache, xs);
+-        let o = weighted(&wts[..t * tk], 1, t, tk, &xs, hid);
++        let o = weighted(&wts[..1], 1, t, tk, &xs, hid);
+         add_rows(x, t, t * hid * self.out.n(), |_, r0, r| {
+             let mut ob = copy(&o[r0 * hid..(r0 + r) * hid]);
+             for (i, row) in ob.chunks_exact_mut(hid).enumerate() {
+@@ -918,6 +949,9 @@
+         let rb = crate::par::block_rows(t, RB);
+         crate::par::chunks_mut(x, rb * d, 8 * t * d, |b, xo| bypass(&orig[b * rb * d..b * rb * d + xo.len()], xo, &self.bypass_mid));
+         self.sa2.add_to(x, t, &w, tk, v2);
++        for head in w {
++            if let AttentionHead::Dense(values) = head { give(values); }
++        }
+         self.conv2.add_to(x, t, c2);
+         self.ff3.add_to(x, t);
+         crate::par::chunks_mut(x, rb * d, 8 * t * d, |b, xo| {
+@@ -925,7 +959,6 @@
+             bypass(&orig[b * rb * d..b * rb * d + xo.len()], xo, &self.bypass);
+         });
+         give(orig);
+-        give(w);
+     }
+ }
+ 
+@@ -1480,7 +1513,7 @@
+     #[cold]
+     pub fn from_file(path: &std::path::Path) -> Result<Model, &'static str> {
+         let file = std::fs::File::open(path).map_err(|_| "model file: cannot open")?;
+-        Self::from_tensors(Tensors::parse_file(file)?)
++        crate::weights::during_load(|| Self::from_tensors(Tensors::parse_file(file)?))
+     }
+ 
+     #[cold]
+@@ -1810,7 +1843,14 @@
+             }
+             let ls = states.as_deref_mut().map(|all| &mut all[s][..]);
+             st.forward(&mut cur, t, ls, left, masked, self.pos_dim);
+-            outs.push(copy(&cur));
++            // Only wider stacks contribute channels to the final concatenation.
++            outs.push(if s + 1 == self.stacks.len() {
++                core::mem::take(&mut cur)
++            } else if self.stacks[s + 1..].iter().all(|later| later.dim < cd) {
++                copy(&cur)
++            } else {
++                Vec::new()
++            });
+         }
+         // full-dim output: the last stack, then the extra channels of earlier, wider stacks
+         let last = self.stacks.len() - 1;
+@@ -1832,10 +1872,9 @@
+                 o += b - a;
+             }
+         }
++        outs.into_iter().for_each(give);
+         let r = downsample(&full, t, od, &self.out_down);
+         give(full);
+-        give(cur);
+-        outs.into_iter().for_each(give);
+         r
+     }
+ 
+@@ -1848,7 +1887,25 @@
+             return (Vec::new(), 0);
+         };
+         // the front end's buffers (each t x 19 x 128) go as soon as they are used, before the encoder runs
+-        let (mut e, tc) = {
++        let (mut e, tc) = if t > 700 {
++            // The three convolutions consume nine frames at stride two.
++            // Retain three convolution rows on each side for ConvNeXt.
++            let tc = (t - 9) / 2 + 1;
++            let mut encoded = Vec::with_capacity(tc * emb.out.n());
++            for start in (0..tc).step_by(256) {
++                let end = tc.min(start + 256);
++                let first = start.saturating_sub(3);
++                let last = tc.min(end + 3);
++                let input = &feats[2 * first * 80..(2 * last + 7) * 80];
++                let (rows, count) = emb.convs(input, input.len() / 80, 3);
++                debug_assert_eq!(count, last - first);
++                let offset = (start - first) * FW * C3;
++                let x = emb.convnext(&rows[offset..], end - start + 6);
++                drop(rows);
++                encoded.extend(emb.finish(&x, end - start));
++            }
++            (encoded, tc)
++        } else {
+             // with ConvNeXt's 3 rows of zero context on each side
+             let (rows, tc) = emb.convs(feats, t, 3);
+             let x = emb.convnext(&rows, tc + 6);
+--- a/src/kernels.rs
++++ b/src/kernels.rs
+@@ -1542,7 +1542,7 @@
+     group: usize,
+     int4: bool,
+     lay: Lay,
+-    w: Vec<u8>,   // ceil(n / 8) panels of k * 8 (int8) or k * 4 (int4) bytes
++    w: crate::weights::Weights,   // ceil(n / 8) panels of k * 8 (int8) or k * 4 (int4) bytes
+     s: Vec<f32>, // ceil(n / 8) panels x k / group groups x 8 scales
+ }
+ 
+@@ -1613,7 +1613,7 @@
+                 s[(jp * ng + c) * wd + o] = scale(j, c) / if int4 { 16.0 } else { 1.0 };
+             }
+         }
+-        Quant { n, k, group, int4, lay, w, s }
++        Quant { n, k, group, int4, lay, w: crate::weights::Weights::new(w), s }
+     }
+ 
+     fn panel_bytes(&self) -> usize {
+@@ -1983,12 +1983,18 @@
+     /// `gemm` for the `sdot` layout: blocks of rows (or, few rows, groups of output panels), one task each.
+     #[inline(never)]
+     fn gemm4(&self, a: &[f32], m: usize, bias: Option<&[f32]>, wide: bool) -> Vec<f32> {
++        let mut out = crate::pool::any(m * self.n);
++        self.gemm4_into(a,m,bias,wide,&mut out);
++        out
++    }
++
++    fn gemm4_into(&self, a: &[f32], m: usize, bias: Option<&[f32]>, wide: bool, out: &mut [f32]) {
++        assert_eq!(out.len(),m*self.n);
+         let (n, k, g) = (self.n, self.k, self.group);
+         let np = n.div_ceil(8);
+         static ZERO_BIAS: [f32; 4096] = [0.0; 4096];
+         let zero = if bias.is_some() || np * 8 <= ZERO_BIAS.len() { Vec::new() } else { crate::pool::zeros(np * 8) };
+         let bias = bias.unwrap_or(if zero.is_empty() { &ZERO_BIAS[..np * 8] } else { &zero });
+-        let mut out = crate::pool::any(m * n); // every value is written
+         let work = m * n * k;
+         let mb = crate::par::block_rows(m, 32);
+         let threads = crate::par::threads();
+@@ -2015,9 +2021,9 @@
+             if !zero.is_empty() {
+                 crate::pool::give(zero);
+             }
+-            return out;
++            return;
+         }
+-        crate::par::chunks_mut(&mut out, mb * n, work, |blk, out| {
++        crate::par::chunks_mut(out, mb * n, work, |blk, out| {
+             let (r0, rows) = (blk * mb, out.len() / n);
+             let (q, sa) = if wide { pack_rows16(&a[r0 / 2 * k..(r0 + rows) / 2 * k], rows / 2, k, g) } else { pack_rows(&a[r0 * k..(r0 + rows) * k], rows, k, g) };
+             self.block4(&q, &sa, rows, 0, np, bias, out, 0, n);
+@@ -2027,7 +2033,7 @@
+         if !zero.is_empty() {
+             crate::pool::give(zero);
+         }
+-        out
++
+     }
+ 
+     /// `rows` activation rows (`q`, `sa`) x output panels jp0..jp1 into `out` (row r, column j at r * stride + j - c0).
+@@ -2197,6 +2203,27 @@
+         }
+     }
+     Act { q, s }
++}
++
++// Same per-group scaling and rounding as pack_rows on Apple Silicon.
++pub(crate) fn pack_attention(scores: &[f32], width: usize, codes: &mut [i8], scales: &mut [f32]) {
++    let padded = width.next_multiple_of(64);
++    let mut tail = [0f32; 64];
++    for (r, row) in scores.chunks_exact(width).enumerate() {
++        for (c, group) in row.chunks(64).enumerate() {
++            let x = if group.len() == 64 {
++                group
++            } else {
++                tail[..group.len()].copy_from_slice(group);
++                &tail
++            };
++            let max = absmax(x);
++            let inv = if max > 0.0 { 127.0 / max } else { 0.0 };
++            let offset = r * padded + c * 64;
++            quant_group_neon(x, inv, &mut codes[offset..offset + 64]);
++            scales[offset / 64] = max / 127.0;
++        }
++    }
+ }
+ 
+ /// Rows of `a` (k each) -> plain int8 rows (m x k) and one scale per row and group (m x k / g): the `sdot` path's
+@@ -4209,6 +4236,13 @@
+ /// Dynamic INT8 attention Q * K^T (rows x dh) * (tk x dh)^T -> (rows x tk) on integer paths (aarch64 dotprod/i8mm),
+ /// falling back to f32 `Packed` GEMM elsewhere.
+ pub fn gemm_attn_qk(q: &[f32], rows: usize, k: &[f32], tk: usize, dh: usize, k_stride: usize, col0: usize) -> Vec<f32> {
++    let mut out = crate::pool::any(rows*tk);
++    gemm_attn_qk_into(q, rows, k, tk, dh, k_stride, col0, &mut out);
++    out
++}
++
++pub fn gemm_attn_qk_into(q: &[f32], rows: usize, k: &[f32], tk: usize, dh: usize, k_stride: usize, col0: usize, out:&mut [f32]) {
++    assert!(q.len() >= rows*dh && out.len() == rows*tk);
+     let p = path();
+     let use_int8 = matches!(p, Path::Dot | Path::Mmla)
+         || (cfg!(all(target_arch = "wasm32", target_feature = "simd128", not(target_feature = "relaxed-simd"))) && p == Path::Wasm);
+@@ -4253,18 +4287,28 @@
+                 }
+             }
+         }
+-        let qk = Quant { n: tk, k: dh, group, int4: false, lay, w, s };
+-        let out = qk.gemm(q, rows, None);
++        let qk = Quant { n: tk, k: dh, group, int4: false, lay, w: crate::weights::Weights::new(w), s };
++        if p == Path::Dot {
++            qk.gemm4_into(q,rows,None,false,out);
++        } else {
++            let result=qk.gemm(q, rows, None);
++            out.copy_from_slice(&result);
++            crate::pool::give(result);
++        }
+         crate::pool::give(qk.s);
+-        return out;
++        return;
+     }
+     let kp = Packed::from_strided_rows(k, tk, dh, k_stride, col0);
+-    gemm(q, rows, &kp, None)
++    gemm_into(q, rows, &kp, None, out)
+ }
+ 
+ /// Dynamic INT8 attention W * V (rows x tk) * (tk x dh) -> (rows x dh) on integer paths (aarch64 dotprod/i8mm),
+ /// falling back to f32 `Packed` GEMM elsewhere.
+ pub fn gemm_attn_wv(att: &[f32], rows: usize, tk: usize, v: &[f32], dh: usize, v_stride: usize, col0: usize) -> Vec<f32> {
++    gemm_attn_prepacked(att,rows,tk,v,dh,v_stride,col0,None)
++}
++
++pub fn gemm_attn_prepacked(att: &[f32], rows: usize, tk: usize, v: &[f32], dh: usize, v_stride: usize, col0: usize, packed:Option<(&[i8],&[f32])>) -> Vec<f32> {
+     let p = path();
+     let use_int8 = matches!(p, Path::Dot | Path::Mmla)
+         || (cfg!(all(target_arch = "wasm32", target_feature = "simd128", not(target_feature = "relaxed-simd"))) && p == Path::Wasm);
+@@ -4327,16 +4371,33 @@
+                 }
+             }
+         }
+-        let vm = Quant { n: dh, k: k_pad, group: G, int4: false, lay, w, s };
+-        let out = if k_pad == tk {
++        let vm = Quant { n: dh, k: k_pad, group: G, int4: false, lay, w: crate::weights::Weights::new(w), s };
++        let out = if let Some((codes, scales)) = packed {
++            assert!(p == Path::Dot && codes.len() == rows*k_pad && scales.len() == rows*ng);
++            let mut out = crate::pool::any(rows*dh);
++            let bias = crate::pool::zeros(np*8);
++            for (i, chunk) in out.chunks_mut(32*dh).enumerate() {
++                vm.block4(&codes[i*32*k_pad..], &scales[i*32*ng..],chunk.len()/dh,0,np,&bias,chunk,0,dh);
++            }
++            crate::pool::give(bias);
++            out
++        } else if k_pad == tk {
+             vm.gemm(att, rows, None)
+         } else {
+-            let mut att_pad = crate::pool::zeros(rows * k_pad);
+-            for r in 0..rows {
+-                att_pad[r * k_pad..r * k_pad + tk].copy_from_slice(&att[r * tk..(r + 1) * tk]);
++            let mut o = crate::pool::any(rows * dh);
++            let chunk = rows.min(64);
++            let mut pad = crate::pool::zeros(chunk * k_pad);
++            for start in (0..rows).step_by(chunk) {
++                let count = (rows - start).min(chunk);
++                for r in 0..count {
++                    let i = start + r;
++                    pad[r * k_pad..r * k_pad + tk].copy_from_slice(&att[i * tk..(i + 1) * tk]);
++                }
++                let block = vm.gemm(&pad, count, None);
++                o[start*dh..(start+count)*dh].copy_from_slice(&block);
++                crate::pool::give(block);
+             }
+-            let o = vm.gemm(&att_pad, rows, None);
+-            crate::pool::give(att_pad);
++            crate::pool::give(pad);
+             o
+         };
+         crate::pool::give(vm.s);
+--- a/src/pool.rs
++++ b/src/pool.rs
+@@ -61,9 +61,9 @@
+     use std::sync::Mutex;
+ 
+     /// Smaller buffers are the allocator's business (values).
+-    const MIN: usize = 4096;
+-    /// Values kept at most (12 MiB).
+-    const CAP: usize = 3 << 20;
++    const MIN: usize = 8192;
++    /// At most 4 MiB of floats and 1 MiB of codes per pass.
++    const CAP: usize = 1 << 20;
+ 
+     struct Pool {
+         free: Vec<Vec<f32>>,
+@@ -78,13 +78,13 @@
+         POOL.lock().unwrap_or_else(|e| e.into_inner())
+     }
+ 
+-    /// The smallest kept buffer that holds n values (and at most 2n: a big one is not spent on a small need).
++    /// The smallest kept buffer that holds n values (and at most 1.25n: a big one is not spent on a small need).
+     pub fn take(n: usize) -> Option<Vec<f32>> {
+         if n < MIN {
+             return None;
+         }
+         let mut p = lock();
+-        let i = (0..p.free.len()).filter(|&i| (n..=2 * n).contains(&p.free[i].capacity())).min_by_key(|&i| p.free[i].capacity())?;
++        let i = (0..p.free.len()).filter(|&i| (n..=n + n / 4).contains(&p.free[i].capacity())).min_by_key(|&i| p.free[i].capacity())?;
+         let v = p.free.swap_remove(i);
+         p.kept -= v.capacity();
+         Some(v)
+@@ -103,13 +103,13 @@
+         }
+     }
+ 
+-    /// The smallest kept `i8` buffer that holds n values (and at most 2n).
++    /// The smallest kept `i8` buffer that holds n values (and at most 1.25n).
+     pub fn take_i8(n: usize) -> Option<Vec<i8>> {
+         if n < MIN {
+             return None;
+         }
+         let mut p = lock();
+-        let i = (0..p.free_i8.len()).filter(|&i| (n..=2 * n).contains(&p.free_i8[i].capacity())).min_by_key(|&i| p.free_i8[i].capacity())?;
++        let i = (0..p.free_i8.len()).filter(|&i| (n..=n + n / 4).contains(&p.free_i8[i].capacity())).min_by_key(|&i| p.free_i8[i].capacity())?;
+         let v = p.free_i8.swap_remove(i);
+         p.kept_i8 -= v.capacity();
+         Some(v)

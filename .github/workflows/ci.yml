@@ -1,0 +1,49 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: Build and test on Apple silicon
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      SIGN_IDENTITY: "-"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Check toolchain
+        run: |
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          rustup default stable
+          rustc --version
+      - name: Build and verify Cricket
+        run: ./build.sh
+      - name: Dictation, commands and local Rewrite
+        run: bash Tests/test.sh
+      - name: Model imports
+        run: bash Tests/import.sh
+      - name: Retention and encrypted history
+        run: |
+          bash Tests/retention.sh
+          bash Tests/protection.sh
+      - name: Package the tested application
+        run: bash Runtime/package.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: macos-arm64
+          path: |
+            dist/Cricket-macOS-arm64.zip
+            dist/Cricket-macOS-arm64.zip.sha256
+          if-no-files-found: error
+          retention-days: 7

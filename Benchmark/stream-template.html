@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cricket · Streaming trial</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#101012;color:#fafafa;font:15px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;max-width:800px;padding:7vh 5vw;color-scheme:dark}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}header{font-weight:600;font-size:18px}
+svg{vertical-align:middle;margin-right:7px}h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.045em;margin:34px 0 6px}
+p,small,time{color:#b3b3ba}p{margin:0 0 26px}select,button{font:inherit;border-radius:22px;padding:8px 16px;color:white;background:#27272a;border:1px solid #444;cursor:pointer}
+section{border:1px solid #363638;border-radius:24px;padding:24px;background:linear-gradient(145deg,#242427,#171719);margin-bottom:16px}
+#draft{font-size:21px;min-height:155px;padding:16px 0;letter-spacing:-.02em}#draft:empty:before{content:'Listening…';color:#898991}#draft:after{content:'';border-left:2px solid #fff;margin-left:3px}
+#play{background:#fafafa;color:#161616;font-weight:600;min-width:94px}input{accent-color:#ddd;width:100%;min-width:55px}time{font-variant-numeric:tabular-nums;white-space:nowrap}
+small{font-size:12px;letter-spacing:.07em;text-transform:uppercase}#final{font-size:18px;margin-top:10px}footer{font-size:13px;color:#ababaf}
+</style>
+<header><span><svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 11v4M7 7v12M12 3v20M17 6v14M22 10v6"/></svg>Cricket</span><select aria-label="Recording" id="sample"></select></header>
+<h1>Watch the words change</h1>
+<p>Play a silent replay of TinyASR’s drafts or scrub through the recording. Try “Committed only” to see how much text arrives before you stop.</p>
+<section><div class="row"><small id="state">Listening</small><select aria-label="Text shown" id="mode"><option value="1">Live draft</option><option value="2">Committed only</option></select></div>
+<div id="draft"></div>
+<div class="row"><button id="play">Play</button><input type="range" min="0" step="0.01" value="0" aria-label="Audio time" id="seek"><time id="time"></time></div></section>
+<section><small>Current Cricket · Paste on finish</small><div id="final"></div></section>
+<footer>Local replay · LibriSpeech test-clean · Times follow the audio fed to the model and exclude processing delays. No microphone or clipboard access.</footer>
+<script>
+const clips=/*DATA*/;
+const $=id=>document.getElementById(id);
+const sample=$('sample'), mode=$('mode'), seek=$('seek'), play=$('play');
+clips.forEach((c,i)=>sample.add(new Option('Clip '+(i+1)+' / '+clips.length,i)));
+let clip, t=0, frame, start;
+function draw(){
+ const end=t>=clip.duration;
+ const latest=clip.frames.filter(f=>f[0]<=t).pop();
+ $('draft').textContent=end?clip.live:latest?latest[+mode.value]:'';
+ $('state').textContent=end?'Stream final':mode.value==='1'?'Draft':'Committed';
+ seek.value=t;
+ $('time').textContent=t.toFixed(1)+' / '+clip.duration.toFixed(1)+'s';
+ play.textContent=frame?'Pause':end?'Replay':'Play';
+}
+function pause(){cancelAnimationFrame(frame);frame=0}
+function load(){pause();clip=clips[+sample.value];seek.max=clip.duration;t=0;$('final').textContent=clip.file;draw()}
+function tick(now){t=Math.min(clip.duration,Math.max(0,(now-start)/1000));frame=t<clip.duration?requestAnimationFrame(tick):0;draw()}
+play.onclick=()=>{if(frame)pause();else{if(t>=clip.duration)t=0;start=performance.now()-1000*t;frame=requestAnimationFrame(tick)}draw()};
+seek.oninput=()=>{pause();t=+seek.value;draw()};mode.onchange=draw;sample.onchange=load;load();
+</script></html>
