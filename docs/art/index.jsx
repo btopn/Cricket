@@ -25,7 +25,7 @@ function Hero(){
       <div style={{fontSize:125,fontWeight:650,letterSpacing:-7}}>Cricket</div>
     </div>
     <div style={{...place(101,294,680),fontSize:56,letterSpacing:-2.1,lineHeight:1.14,fontWeight:500}}>Dictation that stays<br/>on your Mac.</div>
-    <div style={{...place(104,474,600),fontSize:27,letterSpacing:0.4,color:'#b7bac1'}}>Apple silicon　 /　 macOS 14+</div>
+    <div style={{...place(104,474,600),fontSize:31,letterSpacing:0.15,color:'#c0c3ca'}}>Powered by Telegram’s TinyASR</div>
     <Img src={shot('home')} style={{...place(782,102,728),...windowStyle}}/>
   </AbsoluteFill>
 }
