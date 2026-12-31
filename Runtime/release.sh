@@ -48,9 +48,11 @@ ditto -c -k --keepParent "$app" "$zip"
 ditto -x -k "$zip" ../final
 bash "$root/Runtime/verify-release.sh" "../final/$app" "$team" "$version"
 shasum -a 256 "$zip" > "$zip.sha256"
-gh release create "$tag" "$zip" "$zip.sha256" --repo "$repo" --verify-tag \
+dmg=Cricket-macOS-arm64.dmg
+bash "$root/Runtime/Installer/build.sh" "$app" "$dmg" "$identity" "$profile" "$team" "$version"
+gh release create "$tag" "$dmg" "$dmg.sha256" "$zip" "$zip.sha256" --repo "$repo" --verify-tag \
   --title "Cricket $tag" --generate-notes --notes "Developer ID signed and notarized by Apple for Apple silicon Macs running macOS 14 or later.
 
-Download **$zip**, unzip and move Cricket to Applications. Open Cricket and press **Option + Space** to dictate locally with Telegram’s TinyASR.
+Open [**$dmg**](https://github.com/$repo/releases/download/$tag/$dmg), drag Cricket into Applications, then eject the disk image. Open Cricket and press **Option + Space** to dictate locally with Telegram’s TinyASR.
 
 [Installation](https://github.com/$repo/blob/$tag/README.md#install) · [User guide](https://github.com/$repo/blob/$tag/GUIDE.md) · [Memory and speed](https://github.com/$repo/blob/$tag/README.md#memory-and-speed) · [Buy me a coffee](https://buymeacoffee.com/btopn)"

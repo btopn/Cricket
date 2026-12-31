@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/btopn/Cricket/releases/latest/download/Cricket-macOS-arm64.zip"><strong>Download Cricket for Mac ↓</strong></a>
+  <a href="https://github.com/btopn/Cricket/releases/latest/download/Cricket-macOS-arm64.dmg"><strong>Download Cricket for Mac ↓</strong></a>
   &nbsp; · &nbsp; <a href="#install">Install</a>
   &nbsp; · &nbsp; <a href="GUIDE.md">User guide</a>
   &nbsp; · &nbsp; <a href="Benchmark/Cricket.md">Benchmarks</a>
@@ -12,7 +12,7 @@
   <a href="https://github.com/btopn/Cricket/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/btopn/Cricket/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/btopn/Cricket/actions/workflows/release.yml"><img alt="Release workflow" src="https://github.com/btopn/Cricket/actions/workflows/release.yml/badge.svg"></a>
   <a href="https://github.com/btopn/Cricket/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/btopn/Cricket?color=48505c"></a>
-  <a href="https://github.com/btopn/Cricket/releases"><img alt="Latest Mac ZIP downloads" src="https://img.shields.io/github/downloads/btopn/Cricket/latest/Cricket-macOS-arm64.zip?color=48505c&amp;label=downloads"></a>
+  <a href="https://github.com/btopn/Cricket/releases"><img alt="Latest Mac installer downloads" src="https://img.shields.io/github/downloads/btopn/Cricket/latest/Cricket-macOS-arm64.dmg?color=48505c&amp;label=downloads"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-48505c"></a>
 </p>
 
@@ -86,23 +86,22 @@ We haven’t compared both apps during identical dictation sessions. The [raw sa
 
 ## Install
 
-1. [Download the ZIP](https://github.com/btopn/Cricket/releases/latest/download/Cricket-macOS-arm64.zip) on an **Apple silicon Mac running macOS 14 or later**. Unzip it and drag Cricket to Applications.
+1. [Download the DMG](https://github.com/btopn/Cricket/releases/latest/download/Cricket-macOS-arm64.dmg) on an **Apple silicon Mac running macOS 14 or later**. Open the disk image, drag **Cricket** into **Applications**, then eject the disk image.
 2. Open Cricket and allow **Microphone** access when you start dictating. For automatic insertion, choose **Settings → General → Allow Auto-Paste** and grant Cricket Accessibility access.
 3. Click inside a note and try the shortcut. You can change it in **Settings → General**. To dictate without granting Accessibility, turn off Auto-Paste and copy the result from Recents.
 
-> [!IMPORTANT]
-> Releases through v0.1.2 are ad hoc signed and have not been notarized by Apple. macOS may block those versions on first launch. If you trust the download, review the warning in **System Settings → Privacy & Security**. You can also [build from source](#build-from-source).
+Cricket and its disk image are signed with Developer ID and notarized by Apple. Prefer a [ZIP archive](https://github.com/btopn/Cricket/releases/latest/download/Cricket-macOS-arm64.zip)? Unzip it and move Cricket to Applications.
 
 <details>
-<summary>Check the ZIP against the published SHA-256 checksum</summary>
+<summary>Check the DMG against the published SHA-256 checksum</summary>
 
-Download the [checksum file](https://github.com/btopn/Cricket/releases/latest/download/Cricket-macOS-arm64.zip.sha256) alongside the ZIP. From the folder containing both files, run
+Download the [checksum file](https://github.com/btopn/Cricket/releases/latest/download/Cricket-macOS-arm64.dmg.sha256) alongside the DMG. From the folder containing both files, run
 
 ```sh
-shasum -a 256 -c Cricket-macOS-arm64.zip.sha256
+shasum -a 256 -c Cricket-macOS-arm64.dmg.sha256
 ```
 
-The expected result is `Cricket-macOS-arm64.zip: OK`. This checks the file against the release asset. It does not establish the developer’s identity.
+The expected result is `Cricket-macOS-arm64.dmg: OK`. This checks the file against the release asset. It does not establish the developer’s identity.
 
 </details>
 
