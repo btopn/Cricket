@@ -420,7 +420,8 @@ private func saved<T>(_ key: String, _ fallback: T) -> T {
         samples = Array(repeating: 0, count: 25)
         elapsed = 0
         recording = true
-        handoff = origin == .keyboard && foreground
+        // Check again, because Cricket can come forward while the microphone opens.
+        handoff = origin == .keyboard && UIApplication.shared.applicationState != .background
         playCue(starting: true)
         // Overlap the first model load with recording. Recognition retries on failure.
         Task { [engine, packPath] in try? await engine.prepare(pack: packPath) }

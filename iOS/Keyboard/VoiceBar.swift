@@ -32,7 +32,7 @@ struct VoiceBar: View {
         processing: link.processingSince, discarding: link.discarding,
         toggle: link.toggle, discard: link.discard)
     }
-    .padding(.leading, 12).padding(.trailing, 8).frame(height: Self.height)
+    .padding(.horizontal, 12).frame(height: Self.height)
     .animation(reduced ? nil : .smooth(duration: 0.24), value: face)
   }
 

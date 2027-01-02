@@ -100,8 +100,7 @@ final class Walkthrough: XCTestCase {
     for _ in 0..<5 {
       if let row = row(), row.frame.maxY < 780 {
         row.tap()
-        wait(1)
-        return shoot("step-\(name)")
+        return wait(1)
       }
       settings.swipeUp(velocity: .slow)
       wait(1)
@@ -255,12 +254,12 @@ final class Walkthrough: XCTestCase {
     app.buttons["Start dictation"].tap()
     wait(2)
     XCUIDevice.shared.press(.home)
-    wait(2)
+    wait(6)
     shoot("22-dynamic-island")
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035)).press(
       forDuration: 1.2)
-    wait(1)
+    wait(3)
     shoot("23-dynamic-island-open")
   }
 }

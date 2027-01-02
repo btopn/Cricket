@@ -22,7 +22,6 @@ struct VoicePill: View {
 
   var body: some View {
     ZStack {
-      shell
       if expanded {
         Signal(
           samples: samples.isEmpty ? [0, 0] : samples, recording: recording,
@@ -57,6 +56,7 @@ struct VoicePill: View {
     .buttonStyle(PillPress())
     .foregroundStyle(Color(white: 0.92))
     .frame(width: expanded ? Self.wide : Self.height, height: Self.height)
+    .background { shell }
     .contentShape(Capsule())
     .animation(reduced ? nil : .spring(duration: 0.34, bounce: 0.24), value: expanded)
     .animation(reduced ? nil : .easeOut(duration: 0.16), value: recording)
