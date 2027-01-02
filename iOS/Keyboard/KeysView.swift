@@ -480,11 +480,11 @@ extension UIColor {
   }
   fileprivate static let actionKey = UIColor {
     $0.userInterfaceStyle == .dark
-      ? UIColor(white: 1, alpha: 0.11) : UIColor(white: 0.35, alpha: 0.14)
+      ? UIColor(white: 1, alpha: 0.11) : UIColor(red: 0.78, green: 0.79, blue: 0.82, alpha: 1)
   }
   fileprivate static let heldLetter = UIColor {
     $0.userInterfaceStyle == .dark
-      ? UIColor(white: 1, alpha: 0.12) : UIColor(white: 0.35, alpha: 0.24)
+      ? UIColor(white: 1, alpha: 0.12) : UIColor(red: 0.78, green: 0.79, blue: 0.82, alpha: 1)
   }
   fileprivate static let heldAction = UIColor {
     $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.28) : .white
