@@ -180,7 +180,13 @@ final class Walkthrough: XCTestCase {
 
   // Keys with the same names exist on the system keyboard, so look for the mark.
   private func summonCricket(in host: XCUIApplication) {
-    for _ in 0..<4 {
+    for _ in 0..<6 {
+      // iOS explains the globe key once, over the whole keyboard.
+      let tip = host.buttons["Continue"]
+      if tip.exists {
+        tip.tap()
+        wait(1)
+      }
       if host.buttons["Open Cricket"].waitForExistence(timeout: 4) { return }
       let next = host.buttons["Next keyboard"]
       if next.exists { next.tap() } else { break }

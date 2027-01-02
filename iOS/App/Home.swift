@@ -229,7 +229,7 @@ private struct WayBack: View {
       Text(
         swipes
           ? "Swipe right along the bottom edge to go back.\nCricket keeps listening."
-          : "Tap the app name in the top left corner to go back.\nCricket keeps listening."
+          : "Tap the top left corner to go back.\nCricket keeps listening."
       ).foregroundStyle(.primary)
       if swipes {
         PhaseAnimator([0.0, 1.0]) { phase in
