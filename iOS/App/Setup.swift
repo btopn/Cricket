@@ -25,7 +25,8 @@ struct Setup: View {
     }
     step(2, "Add the keyboard", done: added && connected) {
       Explanation(
-        "In Settings, tap **Keyboards**. Turn on **Cricket**, then **Allow Full Access**.")
+        "In Settings, tap **Keyboards**. Turn on **Cricket**, then **Allow Full Access**. If you land on the main Settings page, look for Cricket under **Apps** first."
+      )
       Explanation(
         "iOS warns that a keyboard with Full Access can send what you type. Cricket’s keyboard has no network code and never saves your typing. It needs Full Access only to reach the Cricket app, which does the listening."
       )

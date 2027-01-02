@@ -57,11 +57,19 @@ final class Walkthrough: XCTestCase {
     wait(1)
     shoot("01-setup")
 
-    // Follow the instructions on that screen, exactly as a person would.
+    // Turn the keyboard on by hand, exactly as a person would.
     app.buttons["Open Settings"].tap()
     let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
-    find(settings.staticTexts["Keyboards"], 20, in: settings).tap()
-    flip(find(settings.switches["Cricket"], in: settings))
+    XCTAssert(settings.wait(for: .runningForeground, timeout: 20))
+    if settings.staticTexts["Keyboards"].waitForExistence(timeout: 4) {
+      settings.staticTexts["Keyboards"].tap()
+      flip(find(settings.switches["Cricket"], in: settings))
+    } else {
+      // Settings opens on its main page until iOS has indexed a new app.
+      for name in ["General", "Keyboard", "Keyboards", "Add New Keyboard", "Cricket", "Cricket"] {
+        open(name, in: settings)
+      }
+    }
     let access = settings.switches["Allow Full Access"]
     if access.waitForExistence(timeout: 5) {
       flip(access)
@@ -69,6 +77,19 @@ final class Walkthrough: XCTestCase {
     }
     wait(1)
     shoot("24-ios-keyboard-settings")
+  }
+
+  private func open(_ name: String, in settings: XCUIApplication, line: UInt = #line) {
+    let exact = settings.staticTexts[name].firstMatch
+    let close = settings.staticTexts.matching(
+      NSPredicate(format: "label BEGINSWITH %@", name)
+    ).firstMatch
+    for _ in 0..<4 {
+      if exact.waitForExistence(timeout: 2) || close.exists { break }
+      settings.swipeUp()
+    }
+    find(exact.exists ? exact : close, 2, in: settings, line: line).tap()
+    wait(1.5)
   }
 
   // Only the right side of a Settings row reacts to a tap.
