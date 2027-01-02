@@ -10,7 +10,7 @@ private struct DictationButton: ButtonStyle {
 }
 
 struct Home: View {
-  @ObservedObject var app: Dictation
+  @ObservedObject var app: DictationSession
   @Environment(\.accessibilityReduceMotion) private var reduced
   @State private var waitingForMic = false
   @State private var copies = 0

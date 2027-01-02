@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Setup: View {
-  @ObservedObject var app: Dictation
+  @ObservedObject var app: DictationSession
   @Environment(\.scenePhase) private var phase
   @State private var added = Self.keyboardAdded
   @State private var connected = Relay.keyboardHasChecked

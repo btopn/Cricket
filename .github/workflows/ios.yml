@@ -13,10 +13,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  iphone:
-    name: Build for iPhone and test in a simulator
+  device:
+    name: Build for iPhone
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -32,6 +32,18 @@ jobs:
           xcodebuild build -project iOS/Cricket.xcodeproj -scheme Cricket -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath .build/ios-derived -quiet \
             CODE_SIGNING_ALLOWED=NO
+  simulator:
+    name: Walk through in a simulator
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Check toolchain
+        run: |
+          xcodebuild -version
+          rustup default stable
       - name: Walk through the app and keyboard
         run: bash iOS/Tests/simulator.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

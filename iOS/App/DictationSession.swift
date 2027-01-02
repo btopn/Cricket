@@ -42,8 +42,8 @@ private func saved<T>(_ key: String, _ fallback: T) -> T {
   Relay.defaults.object(forKey: key) as? T ?? fallback
 }
 
-@MainActor final class Dictation: ObservableObject {
-  static let shared = Dictation()
+@MainActor final class DictationSession: ObservableObject {
+  static let shared = DictationSession()
   enum Origin { case app, keyboard, remote }
   // A forgotten recording should not drain the battery.
   static let limit = 15 * 60.0

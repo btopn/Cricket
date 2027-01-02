@@ -129,13 +129,13 @@ struct SwitchRow: View {
 
 struct PanelView: View {
   @Namespace private var tabs
-  @ObservedObject var app: Dictation
+  @ObservedObject var app: DictationSession
   @State private var page: Panel
   @State private var clear = false
   @Environment(\.dismiss) private var dismiss
   @Environment(\.accessibilityReduceMotion) private var reduced
 
-  init(app: Dictation, initial: Panel) {
+  init(app: DictationSession, initial: Panel) {
     self.app = app
     _page = State(initialValue: initial)
   }
@@ -266,7 +266,7 @@ struct PanelView: View {
 }
 
 private struct General: View {
-  @ObservedObject var app: Dictation
+  @ObservedObject var app: DictationSession
   let openSetup: () -> Void
   @State private var choosingMode = false
 

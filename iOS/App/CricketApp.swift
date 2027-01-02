@@ -2,7 +2,7 @@ import AppIntents
 import SwiftUI
 
 @main struct CricketApp: App {
-  @StateObject private var dictation = Dictation.shared
+  @StateObject private var dictation = DictationSession.shared
   @Environment(\.scenePhase) private var phase
 
   var body: some Scene {

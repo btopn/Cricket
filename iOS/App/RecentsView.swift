@@ -31,7 +31,7 @@ struct RecentsActions: View {
 }
 
 struct RecentsView: View {
-  @ObservedObject var app: Dictation
+  @ObservedObject var app: DictationSession
   @ObservedObject var recents: Recents
   @State private var changeProtection = false
   @State private var pending: Retention?

@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ModelLibrary: View {
-  @ObservedObject var app: Dictation
+  @ObservedObject var app: DictationSession
   @State private var query = ""
   @State private var error = ""
   @State private var importing = false
