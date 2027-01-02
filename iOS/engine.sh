@@ -26,7 +26,7 @@ if [[ ! -f $out/libcricket.a || $(cat "$out/stamp" 2>/dev/null) != "$stamp" ]]; 
   # detected while the app runs.
   (cd .build/cricket-engine && RUSTFLAGS="-C target-cpu=apple-a12" \
     cargo rustc --release --features c-api --target "$target" --crate-type rlib)
-  rustc --edition=2024 --crate-type staticlib -O -C panic=abort -C target-cpu=apple-a12 --target "$target" \
+  rustc --edition=2024 --crate-type staticlib -O -C lto=fat -C panic=abort -C target-cpu=apple-a12 --target "$target" \
     --extern tinyasr=".build/cricket-engine/target/$target/release/libtinyasr.rlib" \
     Runtime/allocator.rs -o "$out/libcricket.a"
   echo "$stamp" > "$out/stamp"
