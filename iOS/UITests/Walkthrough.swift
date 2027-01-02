@@ -86,17 +86,24 @@ final class Walkthrough: XCTestCase {
     shoot("24-ios-keyboard-settings")
   }
 
+  // Page titles can repeat a row's name, so ignore anything in the top bar.
   private func open(_ name: String, in settings: XCUIApplication, line: UInt = #line) {
-    let exact = settings.staticTexts[name].firstMatch
-    let close = settings.staticTexts.matching(
-      NSPredicate(format: "label BEGINSWITH %@", name)
-    ).firstMatch
-    for _ in 0..<4 {
-      if exact.waitForExistence(timeout: 2) || close.exists { break }
-      settings.swipeUp()
+    let matches = settings.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name))
+    func row() -> XCUIElement? {
+      let rows = matches.allElementsBoundByIndex.filter { $0.frame.minY > 120 }
+      return rows.first { $0.label == name } ?? rows.first
     }
-    find(exact.exists ? exact : close, 2, in: settings, line: line).tap()
     wait(1.5)
+    for _ in 0..<5 {
+      if let row = row(), row.frame.maxY < 780 {
+        row.tap()
+        return wait(1)
+      }
+      settings.swipeUp(velocity: .slow)
+      wait(1)
+    }
+    shoot("missing-\(name)")
+    XCTFail("Missing \(name)\n\(settings.debugDescription)", line: line)
   }
 
   // Only the right side of a Settings row reacts to a tap.
