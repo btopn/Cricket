@@ -17,12 +17,13 @@ struct ModelLibrary: View {
     let local = Set(
       SpeechPack.all.filter { $0.id != app.installing && SpeechPack.size($0.file) != nil }.map(\.id)
     )
+    let current = app.pack.isEmpty ? SpeechPack.bundled : app.pack
     return SpeechPack.all.filter { pack in
       search.isEmpty || pack.id.localizedCaseInsensitiveContains(search)
         || pack.title.localizedCaseInsensitiveContains(search)
         || pack.languages.contains { SpeechPack.name($0).localizedCaseInsensitiveContains(search) }
     }.sorted { a, b in
-      func rank(_ p: SpeechPack) -> Int { key(p) == app.pack ? 0 : local.contains(p.id) ? 1 : 2 }
+      func rank(_ p: SpeechPack) -> Int { p.id == current ? 0 : local.contains(p.id) ? 1 : 2 }
       if rank(a) != rank(b) { return rank(a) < rank(b) }
       return SpeechPack.name(a.languages[0]) < SpeechPack.name(b.languages[0])
     }
