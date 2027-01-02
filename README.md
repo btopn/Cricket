@@ -118,6 +118,10 @@ open dist/Cricket.app
 
 The build fetches a pinned runtime and speech pack, verifies each file, then compiles locally. No Apple developer account is required. See the [developer guide](GUIDE.md#development) for signing, tests and profiling.
 
+## Cricket for iPhone
+
+A dictation keyboard with the same offline engine. Build it from source with the [iPhone guide](iOS/README.md).
+
 ## Support Cricket
 
 [Report an issue](https://github.com/btopn/Cricket/issues) with your macOS version, chip and steps to reproduce. Please leave out private dictations, recordings and credentials.
