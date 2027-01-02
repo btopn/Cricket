@@ -6,6 +6,12 @@ struct Failure: LocalizedError {
 }
 
 actor Engine {
+  // Steps wait for their slowest task, so stay on the performance cores.
+  #if os(iOS)
+    private static let threads: UInt32 = 2
+  #else
+    private static let threads: UInt32 = 4
+  #endif
   private var models: OpaquePointer?
   private var loadedPath = ""
   private struct Word: Decodable {
@@ -133,7 +139,7 @@ actor Engine {
       }
       models = next
       loadedPath = path
-      tinyasr_set_threads(next, 4)
+      tinyasr_set_threads(next, Self.threads)
     }
   }
 
@@ -226,12 +232,31 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
 struct Rewrite {
   let endpoint, model, token, prompt: String
 
+  // Plain HTTP never leaves this Mac. An iPhone has no local model server, so
+  // it may also use one on the same network, such as Ollama on your Mac.
+  #if os(iOS)
+    private static let place = "local network"
+    static func local(_ host: String) -> Bool {
+      if host.lowercased().hasSuffix(".local") { return true }
+      let parts = host.split(separator: ".", omittingEmptySubsequences: false).map { UInt8($0) }
+      guard parts.count == 4, !parts.contains(nil) else { return false }
+      switch (parts[0]!, parts[1]!) {
+      case (127, _), (10, _), (192, 168), (172, 16...31): return true
+      default: return false
+      }
+    }
+  #else
+    private static let place = "localhost"
+    static func local(_ host: String) -> Bool {
+      ["localhost", "127.0.0.1", "[::1]"].contains(host)
+    }
+  #endif
+
   func run(_ text: String) async throws -> String {
     guard let url = URL(string: endpoint), let host = url.host, url.user == nil,
-      url.scheme == "https"
-        || (url.scheme == "http" && ["localhost", "127.0.0.1", "[::1]"].contains(host)),
+      url.scheme == "https" || (url.scheme == "http" && Self.local(host)),
       !model.isEmpty
-    else { throw Failure("Set a model and an HTTPS or localhost endpoint.") }
+    else { throw Failure("Set a model and an HTTPS or \(Self.place) endpoint.") }
     var request = URLRequest(url: url, timeoutInterval: 45)
     request.httpMethod = "POST"
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")

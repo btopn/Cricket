@@ -6,6 +6,7 @@ node_modules/
 DerivedData/
 .swiftpm/
 xcuserdata/
+iOS/Config/Local.xcconfig
 *.xcuserstate
 .DS_Store
 .vscode/

@@ -1,28 +1,54 @@
 import QuartzCore
 import SwiftUI
 
+// The Mac and iPhone apps draw the same bars with the same motion.
+#if os(macOS)
+  typealias PlatformView = NSView
+  typealias PlatformViewRepresentable = NSViewRepresentable
+#else
+  typealias PlatformView = UIView
+  typealias PlatformViewRepresentable = UIViewRepresentable
+#endif
+
+extension Color {
+  #if os(macOS)
+    static let recordRed = Color(nsColor: .systemRed)
+  #else
+    static let recordRed = Color(uiColor: .systemRed)
+  #endif
+}
+
 // One view stays mounted through idle, recording and processing. Both sizes
 // use the same monotonic start time so the highlights travel together.
-struct Signal: NSViewRepresentable {
+struct Signal: PlatformViewRepresentable {
   let samples: [Double]
   let recording: Bool
   let processing: CFTimeInterval?
   var compact = false
   var discardTarget: Double? = nil
+  // Distance between the first and last bar at full size.
+  var span = 364.0
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   @Environment(\.colorScheme) private var scheme
-  func makeNSView(context: Context) -> SignalView { SignalView(compact: compact) }
-  func updateNSView(_ view: SignalView, context: Context) {
+  #if os(macOS)
+    func makeNSView(context: Context) -> SignalView { SignalView(compact: compact, span: span) }
+    func updateNSView(_ view: SignalView, context: Context) { refresh(view) }
+    static func dismantleNSView(_ view: SignalView, coordinator: ()) { view.stop() }
+  #else
+    func makeUIView(context: Context) -> SignalView { SignalView(compact: compact, span: span) }
+    func updateUIView(_ view: SignalView, context: Context) { refresh(view) }
+    static func dismantleUIView(_ view: SignalView, coordinator: ()) { view.stop() }
+  #endif
+  private func refresh(_ view: SignalView) {
     view.darkInk = !compact && scheme == .light
     view.update(
       samples, recording: recording, processing: processing, reduced: reduceMotion,
       discardTarget: discardTarget)
   }
-  static func dismantleNSView(_ view: SignalView, coordinator: ()) { view.stop() }
 }
 
-@MainActor final class SignalView: NSView {
+@MainActor final class SignalView: PlatformView {
   private struct Bar {
     var x, y, height, alpha: Double
     func blended(with other: Bar, by amount: Double) -> Bar {
@@ -34,6 +60,7 @@ struct Signal: NSViewRepresentable {
   }
 
   private let compact: Bool
+  private let span: Double
   private let count: Int
   private var bars: [Bar] = []
   private var origin: [Bar] = []
@@ -61,21 +88,43 @@ struct Signal: NSViewRepresentable {
     }
   }
 
-  init(compact: Bool) {
+  init(compact: Bool, span: Double = 364) {
     self.compact = compact
+    self.span = compact ? 56 : span
     count = compact ? 19 : 53
     super.init(frame: .zero)
-    wantsLayer = true
+    #if os(macOS)
+      wantsLayer = true
+    #else
+      isUserInteractionEnabled = false
+      backgroundColor = .clear
+    #endif
     for _ in 0..<count {
       let stroke = CALayer()
       stroke.backgroundColor = CGColor(gray: 0.9, alpha: 1)
       stroke.cornerRadius = compact ? 1 : 1.5
-      layer?.addSublayer(stroke)
+      #if os(macOS)
+        layer?.addSublayer(stroke)
+      #else
+        layer.addSublayer(stroke)
+      #endif
       strokes.append(stroke)
     }
   }
   required init?(coder: NSCoder) { fatalError() }
-  override func hitTest(_ point: NSPoint) -> NSView? { nil }
+  #if os(macOS)
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+  #else
+    private let isFlipped = true
+    // Core Animation drops the idle ripple while the app is in the background.
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      if window != nil { resumeRipple() }
+    }
+    func resumeRipple() {
+      if rippling { beginRipple() }
+    }
+  #endif
 
   func update(
     _ samples: [Double], recording: Bool, processing: Double?, reduced: Bool, discardTarget: Double?
@@ -116,13 +165,18 @@ struct Signal: NSViewRepresentable {
         ? (recording ? 2 + 13 * sample : 2)
         : (recording ? 3 + 64 * sample : idleHeight(u, phase: 0))
       let a = recording ? 1 : compact ? 0.5 : 0.32 + 0.6 * sin(.pi * u)
-      return Bar(x: (u - 0.5) * (compact ? 56 : 364), y: 0, height: h, alpha: a)
+      return Bar(x: (u - 0.5) * span, y: 0, height: h, alpha: a)
     }
     if origin.isEmpty { origin = line }
     tick()
     if !reduced && (duration > 0 || processing != nil) && link == nil {
-      let clock = displayLink(target: self, selector: #selector(tick))
-      if let screen = window?.screen { clock.preferredFrameRateRange = screen.cricketFrameRate }
+      #if os(macOS)
+        let clock = displayLink(target: self, selector: #selector(tick))
+        if let screen = window?.screen { clock.preferredFrameRateRange = screen.cricketFrameRate }
+      #else
+        let clock = CADisplayLink(target: self, selector: #selector(tick))
+        clock.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 120, preferred: 60)
+      #endif
       clock.add(to: .main, forMode: .common)
       link = clock
     }
@@ -206,10 +260,17 @@ struct Signal: NSViewRepresentable {
     link = nil
   }
 
-  override func layout() {
-    super.layout()
-    placeBars()
-  }
+  #if os(macOS)
+    override func layout() {
+      super.layout()
+      placeBars()
+    }
+  #else
+    override func layoutSubviews() {
+      super.layoutSubviews()
+      placeBars()
+    }
+  #endif
 
   // Reuse one tiny rounded layer per bar. Updating geometry avoids a new
   // accelerated drawing context on each frame.
@@ -227,9 +288,11 @@ struct Signal: NSViewRepresentable {
   }
 }
 
-extension NSScreen {
-  var cricketFrameRate: CAFrameRateRange {
-    let fps = Float(min(120, max(30, maximumFramesPerSecond)))
-    return CAFrameRateRange(minimum: 30, maximum: fps, preferred: fps)
+#if os(macOS)
+  extension NSScreen {
+    var cricketFrameRate: CAFrameRateRange {
+      let fps = Float(min(120, max(30, maximumFramesPerSecond)))
+      return CAFrameRateRange(minimum: 30, maximum: fps, preferred: fps)
+    }
   }
-}
+#endif
