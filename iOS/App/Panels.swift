@@ -325,7 +325,7 @@ private struct General: View {
             .padding(.horizontal, 14).frame(height: SilverButton.height).controlSurface()
         }.buttonStyle(.plain).accessibilityLabel("Voice Control")
           .accessibilityValue(app.mode.rawValue)
-          .popover(isPresented: $choosingMode) {
+          .popover(isPresented: $choosingMode, arrowEdge: .top) {
             ModeChooser(selection: $app.mode) { choosingMode = false }
               .presentationCompactAdaptation(.popover)
           }

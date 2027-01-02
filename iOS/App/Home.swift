@@ -83,7 +83,7 @@ struct Home: View {
           LiveCaption(draft: app.draft, size: 23, lines: 5)
             .frame(width: width, height: 152).transition(.opacity)
         } else if showingResult, let text = app.latest {
-          result(text).frame(width: width).transition(
+          result(text).frame(width: width).padding(.bottom, 14).transition(
             reduced ? .opacity : .opacity.combined(with: .offset(y: 10)))
         }
       }

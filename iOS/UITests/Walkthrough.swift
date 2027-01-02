@@ -68,7 +68,7 @@ final class Walkthrough: XCTestCase {
       if settings.staticTexts["Cricket"].exists { open("Cricket", in: settings) }
     }
     if keyboards.exists {
-      keyboards.tap()
+      open("Keyboards", in: settings)
       flip(find(settings.switches["Cricket"], in: settings))
     } else {
       settings.terminate()
@@ -92,8 +92,9 @@ final class Walkthrough: XCTestCase {
     let matches = settings.descendants(matching: .any).matching(
       NSPredicate(
         format: "label BEGINSWITH %@ AND elementType IN %@", name, kinds.map(\.rawValue)))
+    let top: CGFloat = settings.frame.height > 800 ? 120 : 76
     func row() -> XCUIElement? {
-      let rows = matches.allElementsBoundByIndex.filter { $0.frame.minY > 120 }
+      let rows = matches.allElementsBoundByIndex.filter { $0.frame.minY > top }
       return rows.first { $0.label == name } ?? rows.first
     }
     wait(1.5)
