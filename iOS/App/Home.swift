@@ -216,19 +216,32 @@ struct Home: View {
 // iOS has no way for an app to send you back to the one you came from.
 private struct WayBack: View {
   @Environment(\.accessibilityReduceMotion) private var reduced
+
+  // iPhones with a Home button have no bottom edge to swipe.
+  private var swipes: Bool {
+    UIApplication.shared.connectedScenes.contains {
+      (($0 as? UIWindowScene)?.windows.first?.safeAreaInsets.bottom ?? 0) > 0
+    }
+  }
+
   var body: some View {
     VStack(spacing: 8) {
-      Text("Swipe right along the bottom edge to go back.\nCricket keeps listening.")
-        .foregroundStyle(.primary)
-      PhaseAnimator([0.0, 1.0]) { phase in
-        ZStack(alignment: .leading) {
-          Capsule().fill(.primary.opacity(0.14)).frame(width: 92, height: 4)
-          Capsule().fill(.primary.opacity(0.8)).frame(width: 30, height: 4)
-            .offset(x: reduced ? 62 : phase * 62)
-        }
-      } animation: { phase in
-        phase == 1 ? .easeInOut(duration: 1.0) : .easeIn(duration: 0.35).delay(0.5)
-      }.accessibilityHidden(true)
+      Text(
+        swipes
+          ? "Swipe right along the bottom edge to go back.\nCricket keeps listening."
+          : "Tap the app name in the top left corner to go back.\nCricket keeps listening."
+      ).foregroundStyle(.primary)
+      if swipes {
+        PhaseAnimator([0.0, 1.0]) { phase in
+          ZStack(alignment: .leading) {
+            Capsule().fill(.primary.opacity(0.14)).frame(width: 92, height: 4)
+            Capsule().fill(.primary.opacity(0.8)).frame(width: 30, height: 4)
+              .offset(x: reduced ? 62 : phase * 62)
+          }
+        } animation: { phase in
+          phase == 1 ? .easeInOut(duration: 1.0) : .easeIn(duration: 0.35).delay(0.5)
+        }.accessibilityHidden(true)
+      }
     }
   }
 }

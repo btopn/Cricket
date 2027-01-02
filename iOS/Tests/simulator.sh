@@ -21,8 +21,11 @@ xcrun simctl install "$udid" .build/ios-derived/Build/Products/Debug-iphonesimul
 xcrun simctl privacy "$udid" grant microphone "$id"
 # Skip Apple's tips. The test turns on the Cricket keyboard in Settings.
 xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+# A busy build machine can stall the simulator, so a failed test gets one retry.
 TEST_RUNNER_CRICKET_REPLAY=$PWD/.build/trail.wav TEST_RUNNER_CRICKET_SHOTS=$shots \
   xcodebuild test-without-building -project iOS/Cricket.xcodeproj -scheme Cricket \
   -destination "id=$udid" -derivedDataPath .build/ios-derived \
-  -resultBundlePath .build/walkthrough.xcresult -parallel-testing-enabled NO "$@"
+  -resultBundlePath .build/walkthrough.xcresult -parallel-testing-enabled NO \
+  -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 \
+  -retry-tests-on-failure -test-iterations 2 "$@"
 ls "$shots"

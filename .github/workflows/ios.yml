@@ -33,8 +33,13 @@ jobs:
             -destination 'generic/platform=iOS' -derivedDataPath .build/ios-derived -quiet \
             CODE_SIGNING_ALLOWED=NO
   simulator:
-    name: Walk through in a simulator
+    name: Walk through on ${{ matrix.device }}
     runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        # The newest shape, and the smallest screen with a Home button.
+        device: [iPhone 17 Pro, iPhone SE (3rd generation)]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -46,10 +51,12 @@ jobs:
           rustup default stable
       - name: Walk through the app and keyboard
         run: bash iOS/Tests/simulator.sh
+        env:
+          DEVICE: ${{ matrix.device }}
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
-          name: iphone-screens
+          name: Screens from ${{ matrix.device }}
           path: |
             .build/shots
             .build/walkthrough.xcresult

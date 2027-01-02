@@ -98,7 +98,7 @@ final class Walkthrough: XCTestCase {
     }
     wait(1.5)
     for _ in 0..<5 {
-      if let row = row(), row.frame.maxY < 780 {
+      if let row = row(), row.frame.maxY < settings.frame.height - 90 {
         row.tap()
         return wait(1)
       }
@@ -223,14 +223,12 @@ final class Walkthrough: XCTestCase {
     let confirm = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"]
     if confirm.waitForExistence(timeout: 2) { confirm.tap() }
     XCTAssert(app.wait(for: .runningForeground, timeout: 10), "The keyboard could not open Cricket")
-    find(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Swipe right'")).firstMatch)
+    find(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'to go back'")).firstMatch)
     wait(1)
     shoot("18-swipe-back")
     safari.activate()
     let finish = find(safari.buttons["Finish dictation"])
-    wait(1.5)
-    shoot("19-keyboard-listening")
-    wait(3)
+    wait(4)
     finish.tap()
     wait(0.2)
     shoot("20-keyboard-transcribing")
@@ -244,12 +242,16 @@ final class Walkthrough: XCTestCase {
     safari.buttons["Start dictation"].tap()
     find(safari.buttons["Discard recording"], 5)
     XCTAssertEqual(safari.state, .runningForeground)
-    wait(2)
+    wait(1)
+    shoot("19-keyboard-listening")
+    wait(1)
     safari.buttons["Discard recording"].tap()
     find(safari.buttons["Start dictation"], 5)
   }
 
-  func test6Island() {
+  func test6Island() throws {
+    let tall = XCUIScreen.main.screenshot().image.size.height > 800
+    try XCTSkipUnless(tall, "This iPhone has no Dynamic Island")
     launch()
     app.buttons["Start dictation"].tap()
     wait(2)

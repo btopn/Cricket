@@ -22,7 +22,7 @@ Cricket needs an App Group so the keyboard and app can talk. Xcode creates it wh
 
 iOS doesn’t let a keyboard use the microphone. Cricket splits the job in two. The app listens and turns speech into text. The keyboard shows your words above the keys and types them.
 
-The first time you tap the black button, Cricket opens and starts listening. Swipe right along the bottom edge to go back. iOS gives apps no way to do that swipe for you. After that, **Keep Mic Ready** holds the microphone open for 5 minutes, so your next dictations start without leaving the app you’re in. Change the time, or turn it off, in Settings.
+The first time you tap the black button, Cricket opens and starts listening. Swipe right along the bottom edge to go back, or tap the app name in the top left corner. iOS gives apps no way to do that swipe for you. After that, **Keep Mic Ready** holds the microphone open for 5 minutes, so your next dictations start without leaving the app you’re in. Change the time, or turn it off, in Settings.
 
 While the microphone is ready, iOS shows its orange dot. Cricket drops that sound immediately and only records between your start and finish.
 
@@ -61,4 +61,4 @@ bash iOS/Tests/logic.sh      # live typing and recording files
 bash iOS/Tests/simulator.sh  # the whole app and keyboard, with screenshots in .build/shots
 ```
 
-The simulator test speaks from a file because build machines have no microphone. Check the microphone, Full Access, haptics and Face ID on an iPhone.
+The simulator test speaks from a file because build machines have no microphone. GitHub runs it on an iPhone 17 Pro and an iPhone SE. Check the microphone, haptics and Face ID on an iPhone.

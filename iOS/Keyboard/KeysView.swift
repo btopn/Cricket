@@ -480,7 +480,7 @@ extension UIColor {
   }
   fileprivate static let actionKey = UIColor {
     $0.userInterfaceStyle == .dark
-      ? UIColor(white: 1, alpha: 0.11) : UIColor(white: 0.35, alpha: 0.24)
+      ? UIColor(white: 1, alpha: 0.11) : UIColor(white: 0.35, alpha: 0.14)
   }
   fileprivate static let heldLetter = UIColor {
     $0.userInterfaceStyle == .dark
