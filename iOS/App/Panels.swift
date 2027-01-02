@@ -53,8 +53,8 @@ struct ChoiceMenu<Option: Hashable>: View {
 }
 
 struct Explanation: View {
-  let text: String
-  init(_ text: String) { self.text = text }
+  let text: LocalizedStringKey
+  init(_ text: LocalizedStringKey) { self.text = text }
   var body: some View {
     Text(text).font(.system(size: 14)).lineSpacing(2)
       .foregroundStyle(Color(uiColor: .neutral(dark: 0.67, light: 0.36)))
@@ -115,6 +115,15 @@ private struct AlignedLabel: LabelStyle {
   }
 }
 
+private struct Allowed: LabelStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    HStack(spacing: 6) {
+      configuration.icon.foregroundStyle(.white, Color(uiColor: .systemGreen))
+      configuration.title.foregroundStyle(.secondary)
+    }
+  }
+}
+
 struct SwitchRow: View {
   let icon: String
   let title: String
@@ -123,6 +132,34 @@ struct SwitchRow: View {
   var body: some View {
     Row(icon: icon, title: title, detail: detail) {
       Toggle(title, isOn: $value).labelsHidden().tint(Color(uiColor: .systemGreen))
+    }
+  }
+}
+
+// Gives every tab the same space around its words, whatever their length.
+private struct EvenTabs: Layout {
+  private func widths(_ tabs: Subviews, in total: CGFloat) -> [CGFloat] {
+    let ideal = tabs.map { $0.sizeThatFits(.unspecified).width }
+    let spare = (total - ideal.reduce(0, +)) / CGFloat(max(tabs.count, 1))
+    return ideal.map { max(0, $0 + spare) }
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+    return CGSize(
+      width: proposal.width ?? sizes.map(\.width).reduce(0, +),
+      height: sizes.map(\.height).max() ?? 0)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    var x = bounds.minX
+    for (tab, width) in zip(subviews, widths(subviews, in: bounds.width)) {
+      tab.place(
+        at: CGPoint(x: x, y: bounds.minY),
+        proposal: ProposedViewSize(width: width, height: bounds.height))
+      x += width
     }
   }
 }
@@ -177,7 +214,7 @@ struct PanelView: View {
   }
 
   private var tabStrip: some View {
-    HStack(spacing: 0) {
+    EvenTabs {
       ForEach(Panel.tabs) { tab in
         Button {
           withAnimation(reduced ? nil : .spring(duration: 0.32, bounce: 0.16)) { page = tab }
@@ -326,7 +363,7 @@ private struct General: View {
         value: $app.livePreview)
       Divider()
       SwitchRow(
-        icon: "text.cursor", title: "Auto-Insert",
+        icon: "text.insert", title: "Auto-Insert",
         detail:
           "Finish on the Cricket keyboard and your dictation goes straight into the text field. Your clipboard is left alone. When this is off, tap Insert above the keyboard.",
         value: $app.autoInsert)
@@ -365,7 +402,7 @@ private struct General: View {
       Divider()
       Row(icon: "hand.raised", title: "Microphone") {
         if app.microphoneAllowed {
-          Label("Allowed", systemImage: "checkmark.circle.fill").symbolRenderingMode(.multicolor)
+          Label("Allowed", systemImage: "checkmark.circle.fill").labelStyle(Allowed())
             .font(.system(size: 15))
         } else {
           Button("Allow") { app.requestMicrophone() }.buttonStyle(SilverButton())

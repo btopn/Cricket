@@ -9,17 +9,17 @@ say -o .build/trail.aiff "Let's meet at the trailhead at eight. I'll bring the c
 afconvert -f WAVE -d LEI16@16000 -c 1 .build/trail.aiff .build/trail.wav
 
 device=${DEVICE:-iPhone 17 Pro}
+# Build first. A booting simulator would compete for the same few cores.
+xcodebuild build-for-testing -project iOS/Cricket.xcodeproj -scheme Cricket \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/ios-derived -quiet ARCHS=arm64
 udid=$(xcrun simctl create Cricket-test "$device")
 trap 'xcrun simctl delete "$udid" >/dev/null 2>&1 || true' EXIT
 xcrun simctl boot "$udid"
-xcodebuild build-for-testing -project iOS/Cricket.xcodeproj -scheme Cricket \
-  -destination "id=$udid" -derivedDataPath .build/ios-derived -quiet
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
 xcrun simctl install "$udid" .build/ios-derived/Build/Products/Debug-iphonesimulator/Cricket.app
 xcrun simctl privacy "$udid" grant microphone "$id"
-# Turn on the Cricket keyboard the way Settings does, and skip Apple's tips.
-xcrun simctl spawn "$udid" defaults write -g AppleKeyboards -array "$id.keyboard" "en_US@sw=QWERTY;hw=Automatic"
+# Skip Apple's tips. The test turns on the Cricket keyboard in Settings.
 xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 TEST_RUNNER_CRICKET_REPLAY=$PWD/.build/trail.wav TEST_RUNNER_CRICKET_SHOTS=$shots \
   xcodebuild test-without-building -project iOS/Cricket.xcodeproj -scheme Cricket \

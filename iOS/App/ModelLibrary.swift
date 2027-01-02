@@ -114,7 +114,8 @@ struct ModelLibrary: View {
       Image(systemName: symbol).font(.system(size: 19))
         .foregroundStyle(active ? Color.primary : Color.gray)
       VStack(alignment: .leading, spacing: 3) {
-        Text(title).font(.system(size: 16, weight: .semibold)).lineLimit(3)
+        Text(title).font(.system(size: 16, weight: .semibold)).fixedSize(
+          horizontal: false, vertical: true)
         if let size {
           Text(SpeechPack.mb(size)).font(.footnote).foregroundStyle(.secondary)
         }

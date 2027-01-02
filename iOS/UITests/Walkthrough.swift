@@ -25,12 +25,13 @@ final class Walkthrough: XCTestCase {
   private func wait(_ seconds: Double) { RunLoop.current.run(until: Date() + seconds) }
 
   @discardableResult
-  private func find(_ element: XCUIElement, _ seconds: Double = 12, line: UInt = #line)
-    -> XCUIElement
-  {
+  private func find(
+    _ element: XCUIElement, _ seconds: Double = 12, in host: XCUIApplication? = nil,
+    line: UInt = #line
+  ) -> XCUIElement {
     if !element.waitForExistence(timeout: seconds) {
       shoot("missing-line-\(line)")
-      XCTFail("Missing \(element)\n\(app.debugDescription)", line: line)
+      XCTFail("Missing \(element)\n\((host ?? app).debugDescription)", line: line)
     }
     return element
   }
@@ -55,6 +56,26 @@ final class Walkthrough: XCTestCase {
     find(app.staticTexts["Add the keyboard"])
     wait(1)
     shoot("01-setup")
+
+    // Follow the instructions on that screen, exactly as a person would.
+    app.buttons["Open Settings"].tap()
+    let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+    find(settings.staticTexts["Keyboards"], 20, in: settings).tap()
+    flip(find(settings.switches["Cricket"], in: settings))
+    let access = settings.switches["Allow Full Access"]
+    if access.waitForExistence(timeout: 5) {
+      flip(access)
+      find(settings.alerts.buttons["Allow"].firstMatch, in: settings).tap()
+    }
+    wait(1)
+    shoot("24-ios-keyboard-settings")
+  }
+
+  // Only the right side of a Settings row reacts to a tap.
+  private func flip(_ row: XCUIElement) {
+    if row.value as? String == "1" { return }
+    row.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+    wait(1)
   }
 
   func test2Dictate() {
@@ -62,8 +83,9 @@ final class Walkthrough: XCTestCase {
     wait(1)
     shoot("02-home")
     app.buttons["Start dictation"].tap()
-    wait(5)
+    wait(2.2)
     shoot("03-listening")
+    wait(3)
     let finish = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Finish'")).firstMatch
     find(finish).tap()
     wait(0.25)
@@ -124,7 +146,7 @@ final class Walkthrough: XCTestCase {
       let next = host.buttons["Next keyboard"]
       if next.exists { next.tap() } else { break }
     }
-    find(host.buttons["Open Cricket"], 2)
+    find(host.buttons["Open Cricket"], 2, in: host)
   }
 
   func test4KeyboardInCricket() {
@@ -152,6 +174,8 @@ final class Walkthrough: XCTestCase {
     safari.launch()
     let address = safari.textFields.firstMatch
     find(address, 30).tap()
+    let tip = safari.buttons["Continue"]
+    if tip.waitForExistence(timeout: 3) { tip.tap() }
     summonCricket(in: safari)
     wait(1)
     shoot("17-keyboard-in-safari")
@@ -166,8 +190,9 @@ final class Walkthrough: XCTestCase {
     shoot("18-swipe-back")
     safari.activate()
     let finish = find(safari.buttons["Finish dictation"])
-    wait(4)
+    wait(1.5)
     shoot("19-keyboard-listening")
+    wait(3)
     finish.tap()
     wait(0.2)
     shoot("20-keyboard-transcribing")
