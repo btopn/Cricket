@@ -61,11 +61,18 @@ final class Walkthrough: XCTestCase {
     app.buttons["Open Settings"].tap()
     let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
     XCTAssert(settings.wait(for: .runningForeground, timeout: 20))
-    if settings.staticTexts["Keyboards"].waitForExistence(timeout: 4) {
-      settings.staticTexts["Keyboards"].tap()
+    // Settings first shows its main page, then travels to Cricket's own page.
+    let keyboards = settings.staticTexts["Keyboards"]
+    if !keyboards.waitForExistence(timeout: 15), settings.navigationBars["Apps"].exists {
+      shoot("25-ios-apps")
+      if settings.staticTexts["Cricket"].exists { open("Cricket", in: settings) }
+    }
+    if keyboards.exists {
+      keyboards.tap()
       flip(find(settings.switches["Cricket"], in: settings))
     } else {
-      // Settings opens on its main page until iOS has indexed a new app.
+      settings.terminate()
+      settings.launch()
       for name in ["General", "Keyboard", "Keyboards", "Add New Keyboard", "Cricket", "Cricket"] {
         open(name, in: settings)
       }
