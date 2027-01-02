@@ -1,9 +1,9 @@
-// TinyASR only. Swift and AppKit continue to use the system allocator.
+// TinyASR only. Swift, AppKit and UIKit continue to use the system allocator.
 extern crate tinyasr;
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::ptr::null_mut;
 
-#[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
+#[cfg(not(all(any(target_os = "macos", target_os = "ios"), target_arch = "aarch64")))]
 compile_error!("Cricket uses Darwin mmap flags and Apple Silicon page alignment.");
 
 unsafe extern "C" {

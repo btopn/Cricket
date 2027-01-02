@@ -18,55 +18,56 @@ extension FloatMode {
     }
   }
 
-  fileprivate static let levels: [CGFloat] = [
-    3, 5, 9, 14, 11, 6, 4, 7, 12, 8, 4, 6, 10, 15, 12, 7, 4, 6, 3,
-  ]
+  #if os(macOS)
+    fileprivate static let levels: [CGFloat] = [
+      3, 5, 9, 14, 11, 6, 4, 7, 12, 8, 4, 6, 10, 15, 12, 7, 4, 6, 3,
+    ]
 
-  // These static menu thumbnails need only a few strokes. Keep SwiftUI's
-  // offscreen renderer out of launch and mode changes.
-  var menuPreview: NSImage {
-    NSImage(size: NSSize(width: 122, height: 18), flipped: false) { _ in
-      func capsule(x: CGFloat, width: CGFloat, height: CGFloat, color: NSColor) {
-        color.setFill()
-        NSBezierPath(
-          roundedRect: NSRect(x: x - width / 2, y: 9 - height / 2, width: width, height: height),
-          xRadius: height / 2, yRadius: height / 2
-        ).fill()
-      }
-      for active in [false, true] {
-        let x: CGFloat = active ? 96 : 26
-        let wide = expanded(active: active)
-        let w: CGFloat = wide ? 52 : 12
-        let h: CGFloat = wide ? 16 : 12
-        capsule(x: x, width: w, height: h, color: .systemGray)
-        capsule(x: x, width: w - 1.4, height: h - 1.4, color: .black)
-        if wide {
-          for (i, level) in FloatMode.levels.enumerated() {
-            capsule(
-              x: x + CGFloat(i - 9) * 2, width: 1.25, height: active ? level * 0.66 : 1.25,
-              color: active ? .white : .lightGray)
-          }
-        } else {
-          capsule(
-            x: x, width: active ? 6 : 5, height: active ? 6 : 5, color: active ? .systemRed : .white
-          )
+    // These static menu thumbnails need only a few strokes. Keep SwiftUI's
+    // offscreen renderer out of launch and mode changes.
+    var menuPreview: NSImage {
+      NSImage(size: NSSize(width: 122, height: 18), flipped: false) { _ in
+        func capsule(x: CGFloat, width: CGFloat, height: CGFloat, color: NSColor) {
+          color.setFill()
+          NSBezierPath(
+            roundedRect: NSRect(x: x - width / 2, y: 9 - height / 2, width: width, height: height),
+            xRadius: height / 2, yRadius: height / 2
+          ).fill()
         }
+        for active in [false, true] {
+          let x: CGFloat = active ? 96 : 26
+          let wide = expanded(active: active)
+          let w: CGFloat = wide ? 52 : 12
+          let h: CGFloat = wide ? 16 : 12
+          capsule(x: x, width: w, height: h, color: .systemGray)
+          capsule(x: x, width: w - 1.4, height: h - 1.4, color: .black)
+          if wide {
+            for (i, level) in FloatMode.levels.enumerated() {
+              capsule(
+                x: x + CGFloat(i - 9) * 2, width: 1.25, height: active ? level * 0.66 : 1.25,
+                color: active ? .white : .lightGray)
+            }
+          } else {
+            capsule(
+              x: x, width: active ? 6 : 5, height: active ? 6 : 5, color: active ? .systemRed : .white
+            )
+          }
+        }
+        NSColor.secondaryLabelColor.setStroke()
+        let arrow = NSBezierPath()
+        arrow.move(to: NSPoint(x: 56, y: 9))
+        arrow.line(to: NSPoint(x: 66, y: 9))
+        arrow.move(to: NSPoint(x: 62, y: 13))
+        arrow.line(to: NSPoint(x: 66, y: 9))
+        arrow.line(to: NSPoint(x: 62, y: 5))
+        arrow.stroke()
+        return true
       }
-      NSColor.secondaryLabelColor.setStroke()
-      let arrow = NSBezierPath()
-      arrow.move(to: NSPoint(x: 56, y: 9))
-      arrow.line(to: NSPoint(x: 66, y: 9))
-      arrow.move(to: NSPoint(x: 62, y: 13))
-      arrow.line(to: NSPoint(x: 66, y: 9))
-      arrow.line(to: NSPoint(x: 62, y: 5))
-      arrow.stroke()
-      return true
     }
-  }
-
+  #endif
 }
 
-private struct ModeSample: View {
+struct ModeSample: View {
   let mode: FloatMode
   let active: Bool
   let phase: Double
@@ -88,7 +89,7 @@ private struct ModeSample: View {
           }
         }.opacity(active ? 1 : 0.5)
       } else {
-        Circle().fill(active ? Color(nsColor: .systemRed) : Color(white: 0.91)).frame(
+        Circle().fill(active ? Color.recordRed : Color(white: 0.91)).frame(
           width: active ? 9 + sin(phase) : 7)
       }
     }.foregroundStyle(Color(white: 0.91))
@@ -98,6 +99,39 @@ private struct ModeSample: View {
   }
 }
 
+struct BinIcon: View {
+  let open: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduced
+
+  var body: some View {
+    ZStack {
+      Path { p in
+        p.move(to: CGPoint(x: 2.5, y: 5.5))
+        p.addLine(to: CGPoint(x: 3.2, y: 13.5))
+        p.addQuadCurve(to: CGPoint(x: 5, y: 15), control: CGPoint(x: 3.3, y: 15))
+        p.addLine(to: CGPoint(x: 11, y: 15))
+        p.addQuadCurve(to: CGPoint(x: 12.8, y: 13.5), control: CGPoint(x: 12.7, y: 15))
+        p.addLine(to: CGPoint(x: 13.5, y: 5.5))
+        for x in [6.3, 9.7] {
+          p.move(to: CGPoint(x: x, y: 7))
+          p.addLine(to: CGPoint(x: x, y: 12))
+        }
+      }.stroke(style: StrokeStyle(lineWidth: 1.35, lineCap: .round))
+      ZStack(alignment: .bottom) {
+        RoundedRectangle(cornerRadius: 1.25).stroke(lineWidth: 1.3).frame(width: 5, height: 2.5)
+        Capsule().frame(width: 14, height: 1.5)
+      }
+      .rotationEffect(.degrees(open ? -23 : 0), anchor: .bottomLeading)
+      .offset(y: open ? -5.25 : -4.5)
+    }.frame(width: 16, height: 16)
+      .scaleEffect(0.90)
+      .offset(y: open ? 1.65 : -0.5)
+      .foregroundStyle(Color(white: 0.77))
+      .animation(reduced ? nil : .spring(duration: 0.20, bounce: 0.12), value: open)
+  }
+}
+
+#if os(macOS)
 struct ModeOptions: View {
   @Binding var selection: FloatMode
   let close: () -> Void
@@ -182,38 +216,6 @@ private enum Pill {
   static let binCenter = inset + button / 2
   static let binOffset = binCenter - size.width / 2
   static let interactiveWidth = size.width - 6
-}
-
-private struct BinIcon: View {
-  let open: Bool
-  @Environment(\.accessibilityReduceMotion) private var reduced
-
-  var body: some View {
-    ZStack {
-      Path { p in
-        p.move(to: CGPoint(x: 2.5, y: 5.5))
-        p.addLine(to: CGPoint(x: 3.2, y: 13.5))
-        p.addQuadCurve(to: CGPoint(x: 5, y: 15), control: CGPoint(x: 3.3, y: 15))
-        p.addLine(to: CGPoint(x: 11, y: 15))
-        p.addQuadCurve(to: CGPoint(x: 12.8, y: 13.5), control: CGPoint(x: 12.7, y: 15))
-        p.addLine(to: CGPoint(x: 13.5, y: 5.5))
-        for x in [6.3, 9.7] {
-          p.move(to: CGPoint(x: x, y: 7))
-          p.addLine(to: CGPoint(x: x, y: 12))
-        }
-      }.stroke(style: StrokeStyle(lineWidth: 1.35, lineCap: .round))
-      ZStack(alignment: .bottom) {
-        RoundedRectangle(cornerRadius: 1.25).stroke(lineWidth: 1.3).frame(width: 5, height: 2.5)
-        Capsule().frame(width: 14, height: 1.5)
-      }
-      .rotationEffect(.degrees(open ? -23 : 0), anchor: .bottomLeading)
-      .offset(y: open ? -5.25 : -4.5)
-    }.frame(width: 16, height: 16)
-      .scaleEffect(0.90)
-      .offset(y: open ? 1.65 : -0.5)
-      .foregroundStyle(Color(white: 0.77))
-      .animation(reduced ? nil : .spring(duration: 0.20, bounce: 0.12), value: open)
-  }
 }
 
 struct HUD: View {
@@ -523,3 +525,4 @@ private final class ControlHost: NSHostingView<HUD> {
     }
   }
 }
+#endif

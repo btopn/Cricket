@@ -1,0 +1,9 @@
+// To run on your own iPhone, create Local.xcconfig beside this file with
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   CRICKET_ID = com.example.cricket
+// Git ignores it. The keyboard and App Group names follow CRICKET_ID.
+CRICKET_ID = com.bryce.cricket.ios
+CRICKET_GROUP = group.$(CRICKET_ID)
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+#include? "Local.xcconfig"

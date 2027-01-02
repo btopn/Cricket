@@ -1,6 +1,11 @@
-import AppKit
 import LocalAuthentication
 import SQLite3
+
+#if os(macOS)
+  import AppKit
+#else
+  import UIKit
+#endif
 
 enum Retention: Int, CaseIterable, Identifiable {
   case session = 0
@@ -12,9 +17,15 @@ enum Retention: Int, CaseIterable, Identifiable {
   case year = 8760
   case forever = -1
   var id: Int { rawValue }
+  // iOS decides when a background app ends, so "quit" would promise too much.
+  #if os(macOS)
+    private static let sessionLabel = "Until I quit"
+  #else
+    private static let sessionLabel = "Until Cricket closes"
+  #endif
   var label: String {
     switch self {
-    case .session: "Until I quit"
+    case .session: Self.sessionLabel
     case .hour: "1 hour"
     case .day: "1 day"
     case .week: "7 days"
@@ -288,6 +299,18 @@ private final class Archive {
   var needsUpgrade: Bool { protection?.needsUpgrade == true }
   enum Action { case enable, unlock, disable, upgrade }
 
+  #if os(macOS)
+    private static let unavailable = "Touch ID is unavailable. Check Touch ID in System Settings."
+    private static var appIsActive: Bool { NSApp.isActive }
+    private static func supported(_ type: LABiometryType) -> Bool { type == .touchID }
+  #else
+    private static let unavailable = "Face ID or Touch ID is unavailable. Check it in Settings."
+    private static var appIsActive: Bool { UIApplication.shared.applicationState == .active }
+    private static func supported(_ type: LABiometryType) -> Bool {
+      type == .faceID || type == .touchID
+    }
+  #endif
+
   func authenticate(_ action: Action) {
     guard visible, !failedToOpen, !authenticating, url != nil else { return }
     let existing = protection
@@ -300,9 +323,9 @@ private final class Archive {
     request.localizedFallbackTitle = ""
     request.touchIDAuthenticationAllowableReuseDuration = 0
     guard request.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil),
-      request.biometryType == .touchID
+      Self.supported(request.biometryType)
     else {
-      issue = "Touch ID is unavailable. Check Touch ID in System Settings."
+      issue = Self.unavailable
       return
     }
     request.localizedReason =
@@ -325,11 +348,11 @@ private final class Archive {
       }.result
       // The system authentication sheet can briefly deactivate Cricket.
       // Never reveal history if the user actually switched applications.
-      for _ in 0..<10 where !NSApp.isActive {
+      for _ in 0..<10 where !Self.appIsActive {
         try? await Task.sleep(for: .milliseconds(50))
       }
       guard let self, self.context === request, self.visible else { return }
-      guard NSApp.isActive else {
+      guard Self.appIsActive else {
         self.lock()
         return
       }

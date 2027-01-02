@@ -1,0 +1,130 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		08D8C21B42B21F7B1D74D6A2 /* bfCricketActivitySignal.swift */ = {isa = PBXBuildFile; fileRef = 6B77EB22E28818027F7F24B9; };
+		0F95B501432E47C1DA5B97B8 /* bfCricketSignal.swift */ = {isa = PBXBuildFile; fileRef = 6B77EB22E28818027F7F24B9; };
+		16C3614C661F916E6EE0E132 /* bfCricketActivityFloating.swift */ = {isa = PBXBuildFile; fileRef = 6820CB22C0469871E936DCA7; };
+		19714CB154B2C840395E3CB4 /* bfCricketModels.swift */ = {isa = PBXBuildFile; fileRef = E4CD1C9D05EDDAB43B9E840C; };
+		54D8216B5DF7854744F74830 /* bfCricketRecents.swift */ = {isa = PBXBuildFile; fileRef = C84B422B031D79D7A07C5597; };
+		631EB69579E19E8F87C596FF /* bfCricketEngine.swift */ = {isa = PBXBuildFile; fileRef = DAE6A44E5D1BF3B0C3933080; };
+		67AB2A5BD37D807AE7ACE49C /* bfCricketKeyboardFloating.swift */ = {isa = PBXBuildFile; fileRef = 6820CB22C0469871E936DCA7; };
+		73ABE4A59BC60B5B30738C1C /* embCricketActivity */ = {isa = PBXBuildFile; fileRef = 6A7F3D9F7165A738BACEABAC; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7F92B8AFB404F464646618DE /* bficon */ = {isa = PBXBuildFile; fileRef = 7FB24504078F1072B4E67A9C; };
+		8445B806C8FC0AF4645C4212 /* embCricketKeyboard */ = {isa = PBXBuildFile; fileRef = 2B84A821335323A5D3F04E23; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		8D2B9CED57F72757E5B9A845 /* bfCricketHistoryLock.swift */ = {isa = PBXBuildFile; fileRef = F6FB35DB58521774C3A509D0; };
+		9E07428C65A90D0CD58C2654 /* bfCricketKeyboardSignal.swift */ = {isa = PBXBuildFile; fileRef = 6B77EB22E28818027F7F24B9; };
+		F0EAE43E1BF8E3C7694B0EDF /* bfCricketFloating.swift */ = {isa = PBXBuildFile; fileRef = 6820CB22C0469871E936DCA7; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0D8BD0944A837FA52BD88027 /* proxyCricketCricketKeyboard */ = {isa = PBXContainerItemProxy; containerPortal = 2B8B4B3409294DAE5AC06FDF; proxyType = 1; remoteGlobalIDString = C10223ADF58156C876611B04; remoteInfo = CricketKeyboard; };
+		C01F9504DA818B58BF0298BC /* proxyCricketCricketActivity */ = {isa = PBXContainerItemProxy; containerPortal = 2B8B4B3409294DAE5AC06FDF; proxyType = 1; remoteGlobalIDString = 0A2EF7387CDDE010EDAB52F3; remoteInfo = CricketActivity; };
+		F7E9B120F6377C3A057D2564 /* proxyCricketUITestsCricket */ = {isa = PBXContainerItemProxy; containerPortal = 2B8B4B3409294DAE5AC06FDF; proxyType = 1; remoteGlobalIDString = 76D558D7B489318BE9168AD6; remoteInfo = Cricket; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9B46AA0694016B30721412E0 /* embed */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (8445B806C8FC0AF4645C4212, 73ABE4A59BC60B5B30738C1C, ); name = "Embed extensions"; runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		052A9479A58477C79748B896 /* fileengine.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = engine.sh; sourceTree = "<group>"; };
+		2B84A821335323A5D3F04E23 /* prodCricketKeyboard */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CricketKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		6820CB22C0469871E936DCA7 /* fileFloating.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Floating.swift; path = ../Sources/Floating.swift; sourceTree = "<group>"; };
+		6A7F3D9F7165A738BACEABAC /* prodCricketActivity */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CricketActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		6B77EB22E28818027F7F24B9 /* fileSignal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Signal.swift; path = ../Sources/Signal.swift; sourceTree = "<group>"; };
+		7FB24504078F1072B4E67A9C /* fileicon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; name = Cricket.icon; path = ../Cricket.icon; sourceTree = "<group>"; };
+		8200719F9805DE904C797F28 /* prodCricketUITests */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CricketUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		91FE53CD75B5718CF75431F7 /* xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Cricket.xcconfig; sourceTree = "<group>"; };
+		C84B422B031D79D7A07C5597 /* fileRecents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Recents.swift; path = ../Sources/Recents.swift; sourceTree = "<group>"; };
+		DAE6A44E5D1BF3B0C3933080 /* fileEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Engine.swift; path = ../Sources/Engine.swift; sourceTree = "<group>"; };
+		DE4B3EA8C6889D464A2F983F /* prodCricket */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cricket.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E4CD1C9D05EDDAB43B9E840C /* fileModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Models.swift; path = ../Sources/Models.swift; sourceTree = "<group>"; };
+		F6FB35DB58521774C3A509D0 /* fileHistoryLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HistoryLock.swift; path = ../Sources/HistoryLock.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		7F577E49980C574DD37FCCF8 /* folderApp */ = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		8657A6BB03920FAB0380EB92 /* folderActivity */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Activity; sourceTree = "<group>"; };
+		C8146A94B04C02389638DCA5 /* folderShared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		D45202BA09A394859071E351 /* folderUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = UITests; sourceTree = "<group>"; };
+		E7263557C1D2C06934E3EABE /* folderKeyboard */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Keyboard; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3F2E5EE4748CBC6503F2E3D7 /* fwCricketUITests */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		53E88DBA8978CBE9729CC372 /* fwCricketActivity */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		6E4EFA50E9A70A11B7F9FB11 /* fwCricket */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		FE5BB088BA67A288809A62CB /* fwCricketKeyboard */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		53F384431E498F83E200D7D3 /* main */ = {isa = PBXGroup; children = (7F577E49980C574DD37FCCF8, E7263557C1D2C06934E3EABE, 8657A6BB03920FAB0380EB92, C8146A94B04C02389638DCA5, AC71563A96AA190BFD37927B, 7FB24504078F1072B4E67A9C, C417225815078779C147B66E, 052A9479A58477C79748B896, D45202BA09A394859071E351, 82DFCC4B077F818994801A79, ); sourceTree = "<group>"; indentWidth = 2; tabWidth = 2; };
+		82DFCC4B077F818994801A79 /* products */ = {isa = PBXGroup; children = (DE4B3EA8C6889D464A2F983F, 2B84A821335323A5D3F04E23, 6A7F3D9F7165A738BACEABAC, 8200719F9805DE904C797F28, ); name = Products; sourceTree = "<group>"; };
+		AC71563A96AA190BFD37927B /* mac */ = {isa = PBXGroup; children = (6B77EB22E28818027F7F24B9, 6820CB22C0469871E936DCA7, DAE6A44E5D1BF3B0C3933080, E4CD1C9D05EDDAB43B9E840C, C84B422B031D79D7A07C5597, F6FB35DB58521774C3A509D0, ); name = "Shared with Mac"; sourceTree = "<group>"; };
+		C417225815078779C147B66E /* folderConfig */ = {isa = PBXGroup; children = (91FE53CD75B5718CF75431F7, ); path = Config; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0A2EF7387CDDE010EDAB52F3 /* targetCricketActivity */ = {isa = PBXNativeTarget; buildConfigurationList = C90A704AFEE19AEC9A5C32F0; buildPhases = (96706A18C0FE5620E9487272, 53E88DBA8978CBE9729CC372, DE4B7360092D2BF74C7B8A72, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (8657A6BB03920FAB0380EB92, C8146A94B04C02389638DCA5, ); name = CricketActivity; productName = CricketActivity; productReference = 6A7F3D9F7165A738BACEABAC; productType = "com.apple.product-type.app-extension"; };
+		524A051957C5317F64D618BC /* targetCricketUITests */ = {isa = PBXNativeTarget; buildConfigurationList = 7C13BE37A7296620667CBD0E; buildPhases = (B5F09B51D973EB0FDB2E39B8, 3F2E5EE4748CBC6503F2E3D7, E61A6042C7F378B3600BA065, ); buildRules = (); dependencies = (E8A3314DC7ACD16B7ED17CC4, ); fileSystemSynchronizedGroups = (D45202BA09A394859071E351, ); name = CricketUITests; productName = CricketUITests; productReference = 8200719F9805DE904C797F28; productType = "com.apple.product-type.bundle.ui-testing"; };
+		76D558D7B489318BE9168AD6 /* targetCricket */ = {isa = PBXNativeTarget; buildConfigurationList = 2266BA1D28D772A8DD7A3FAF; buildPhases = (8007D2E660AF057A28C19969, B530D77FD2DCD3CDBA40EBC6, 6E4EFA50E9A70A11B7F9FB11, B40A210294A40C7CA937E938, 9B46AA0694016B30721412E0, ); buildRules = (); dependencies = (6B5109F69D6B0B2D8960FEC7, A031B5D1A1C70E625E1B1FD9, ); fileSystemSynchronizedGroups = (7F577E49980C574DD37FCCF8, C8146A94B04C02389638DCA5, ); name = Cricket; productName = Cricket; productReference = DE4B3EA8C6889D464A2F983F; productType = "com.apple.product-type.application"; };
+		C10223ADF58156C876611B04 /* targetCricketKeyboard */ = {isa = PBXNativeTarget; buildConfigurationList = 620AF2D45A23D7B7EB55E33B; buildPhases = (BBAED34B368E64992569956D, FE5BB088BA67A288809A62CB, AE30343FD5CE78F35513BD11, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (E7263557C1D2C06934E3EABE, C8146A94B04C02389638DCA5, ); name = CricketKeyboard; productName = CricketKeyboard; productReference = 2B84A821335323A5D3F04E23; productType = "com.apple.product-type.app-extension"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2B8B4B3409294DAE5AC06FDF /* project */ = {isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2600; LastUpgradeCheck = 2600; TargetAttributes = { 524A051957C5317F64D618BC = { TestTargetID = 76D558D7B489318BE9168AD6; }; }; }; buildConfigurationList = 39D1CDA017EEAE60E02EFF97; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = 53F384431E498F83E200D7D3; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = 82DFCC4B077F818994801A79; projectDirPath = ""; projectRoot = ""; targets = (76D558D7B489318BE9168AD6, C10223ADF58156C876611B04, 0A2EF7387CDDE010EDAB52F3, 524A051957C5317F64D618BC, ); };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AE30343FD5CE78F35513BD11 /* resCricketKeyboard */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B40A210294A40C7CA937E938 /* resCricket */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (7F92B8AFB404F464646618DE, ); runOnlyForDeploymentPostprocessing = 0; };
+		DE4B7360092D2BF74C7B8A72 /* resCricketActivity */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		E61A6042C7F378B3600BA065 /* resCricketUITests */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		8007D2E660AF057A28C19969 /* script */ = {isa = PBXShellScriptBuildPhase; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = (); inputPaths = (); name = "Build speech engine"; outputPaths = ("$(SRCROOT)/../.build/ios/$(PLATFORM_NAME)/libcricket.a", "$(SRCROOT)/../.build/engine/include/tinyasr.h", ); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/bash; shellScript = "\"$SRCROOT/engine.sh\"\n"; };
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		96706A18C0FE5620E9487272 /* srcCricketActivity */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (08D8C21B42B21F7B1D74D6A2, 16C3614C661F916E6EE0E132, ); runOnlyForDeploymentPostprocessing = 0; };
+		B530D77FD2DCD3CDBA40EBC6 /* srcCricket */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (0F95B501432E47C1DA5B97B8, F0EAE43E1BF8E3C7694B0EDF, 631EB69579E19E8F87C596FF, 19714CB154B2C840395E3CB4, 54D8216B5DF7854744F74830, 8D2B9CED57F72757E5B9A845, ); runOnlyForDeploymentPostprocessing = 0; };
+		B5F09B51D973EB0FDB2E39B8 /* srcCricketUITests */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		BBAED34B368E64992569956D /* srcCricketKeyboard */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (9E07428C65A90D0CD58C2654, 67AB2A5BD37D807AE7ACE49C, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6B5109F69D6B0B2D8960FEC7 /* depCricketCricketKeyboard */ = {isa = PBXTargetDependency; target = C10223ADF58156C876611B04; targetProxy = 0D8BD0944A837FA52BD88027; };
+		A031B5D1A1C70E625E1B1FD9 /* depCricketCricketActivity */ = {isa = PBXTargetDependency; target = 0A2EF7387CDDE010EDAB52F3; targetProxy = C01F9504DA818B58BF0298BC; };
+		E8A3314DC7ACD16B7ED17CC4 /* depCricketUITestsCricket */ = {isa = PBXTargetDependency; target = 76D558D7B489318BE9168AD6; targetProxy = F7E9B120F6377C3A057D2564; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2204A7C1B88F1533FC301634 /* bcCricketKeyboardDebug */ = {isa = XCBuildConfiguration; buildSettings = { APPLICATION_EXTENSION_API_ONLY = "NO"; CODE_SIGN_ENTITLEMENTS = "Config/Cricket.entitlements"; INFOPLIST_FILE = "Config/Keyboard.plist"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = "$(CRICKET_ID).keyboard"; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = "YES"; }; name = Debug; };
+		2399FA7B5938ED5486D0BBFB /* bcprojectRelease */ = {isa = XCBuildConfiguration; baseConfigurationReference = 91FE53CD75B5718CF75431F7; buildSettings = { ALWAYS_SEARCH_USER_PATHS = "NO"; ARCHS = "arm64"; ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = "NO"; CLANG_ENABLE_MODULES = "YES"; CLANG_ENABLE_OBJC_ARC = "YES"; CODE_SIGN_STYLE = "Automatic"; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; ENABLE_STRICT_OBJC_MSGSEND = "YES"; ENABLE_USER_SCRIPT_SANDBOXING = "NO"; GCC_WARN_UNUSED_VARIABLE = "YES"; IPHONEOS_DEPLOYMENT_TARGET = "18.0"; SDKROOT = "iphoneos"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = "NO"; SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = "NO"; SWIFT_COMPILATION_MODE = "wholemodule"; SWIFT_OPTIMIZATION_LEVEL = "-O"; SWIFT_VERSION = "5.0"; TARGETED_DEVICE_FAMILY = "1"; VALIDATE_PRODUCT = "YES"; }; name = Release; };
+		8EC647F662B9CC1A018DF8CB /* bcprojectDebug */ = {isa = XCBuildConfiguration; baseConfigurationReference = 91FE53CD75B5718CF75431F7; buildSettings = { ALWAYS_SEARCH_USER_PATHS = "NO"; ARCHS = "arm64"; ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = "NO"; CLANG_ENABLE_MODULES = "YES"; CLANG_ENABLE_OBJC_ARC = "YES"; CODE_SIGN_STYLE = "Automatic"; DEBUG_INFORMATION_FORMAT = "dwarf"; ENABLE_STRICT_OBJC_MSGSEND = "YES"; ENABLE_TESTABILITY = "YES"; ENABLE_USER_SCRIPT_SANDBOXING = "NO"; GCC_OPTIMIZATION_LEVEL = "0"; GCC_WARN_UNUSED_VARIABLE = "YES"; IPHONEOS_DEPLOYMENT_TARGET = "18.0"; ONLY_ACTIVE_ARCH = "YES"; SDKROOT = "iphoneos"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = "NO"; SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = "NO"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG"; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_VERSION = "5.0"; TARGETED_DEVICE_FAMILY = "1"; }; name = Debug; };
+		91C4C2865C016869BD9E1C0D /* bcCricketRelease */ = {isa = XCBuildConfiguration; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = "Cricket"; CODE_SIGN_ENTITLEMENTS = "Config/Cricket.entitlements"; ENABLE_USER_SCRIPT_SANDBOXING = "NO"; HEADER_SEARCH_PATHS = "$(SRCROOT)/../.build/engine/include"; INFOPLIST_FILE = "Config/App.plist"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; OTHER_LDFLAGS = "$(SRCROOT)/../.build/ios/$(PLATFORM_NAME)/libcricket.a"; PRODUCT_BUNDLE_IDENTIFIER = "$(CRICKET_ID)"; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_OBJC_BRIDGING_HEADER = "Config/Bridging.h"; }; name = Release; };
+		C5914C0A592A3589B30229C6 /* bcCricketKeyboardRelease */ = {isa = XCBuildConfiguration; buildSettings = { APPLICATION_EXTENSION_API_ONLY = "NO"; CODE_SIGN_ENTITLEMENTS = "Config/Cricket.entitlements"; INFOPLIST_FILE = "Config/Keyboard.plist"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = "$(CRICKET_ID).keyboard"; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = "YES"; }; name = Release; };
+		D895BD834437039C8B29E843 /* bcCricketActivityDebug */ = {isa = XCBuildConfiguration; buildSettings = { APPLICATION_EXTENSION_API_ONLY = "YES"; CODE_SIGN_ENTITLEMENTS = "Config/Cricket.entitlements"; INFOPLIST_FILE = "Config/Activity.plist"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = "$(CRICKET_ID).activity"; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = "YES"; }; name = Debug; };
+		E61C3BA8F4BD13DA828B6FCF /* bcCricketUITestsRelease */ = {isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = "YES"; PRODUCT_BUNDLE_IDENTIFIER = "$(CRICKET_ID).uitests"; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_TARGET_NAME = "Cricket"; }; name = Release; };
+		E6F5D95B7B2F3EECFB64CDA9 /* bcCricketDebug */ = {isa = XCBuildConfiguration; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = "Cricket"; CODE_SIGN_ENTITLEMENTS = "Config/Cricket.entitlements"; ENABLE_USER_SCRIPT_SANDBOXING = "NO"; HEADER_SEARCH_PATHS = "$(SRCROOT)/../.build/engine/include"; INFOPLIST_FILE = "Config/App.plist"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; OTHER_LDFLAGS = "$(SRCROOT)/../.build/ios/$(PLATFORM_NAME)/libcricket.a"; PRODUCT_BUNDLE_IDENTIFIER = "$(CRICKET_ID)"; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_OBJC_BRIDGING_HEADER = "Config/Bridging.h"; }; name = Debug; };
+		E81385585EEF89195C3B053E /* bcCricketActivityRelease */ = {isa = XCBuildConfiguration; buildSettings = { APPLICATION_EXTENSION_API_ONLY = "YES"; CODE_SIGN_ENTITLEMENTS = "Config/Cricket.entitlements"; INFOPLIST_FILE = "Config/Activity.plist"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = "$(CRICKET_ID).activity"; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = "YES"; }; name = Release; };
+		F52BDCC7EBE2291596F94B8E /* bcCricketUITestsDebug */ = {isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = "YES"; PRODUCT_BUNDLE_IDENTIFIER = "$(CRICKET_ID).uitests"; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_TARGET_NAME = "Cricket"; }; name = Debug; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2266BA1D28D772A8DD7A3FAF /* clCricket */ = {isa = XCConfigurationList; buildConfigurations = (E6F5D95B7B2F3EECFB64CDA9, 91C4C2865C016869BD9E1C0D, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		39D1CDA017EEAE60E02EFF97 /* clproject */ = {isa = XCConfigurationList; buildConfigurations = (8EC647F662B9CC1A018DF8CB, 2399FA7B5938ED5486D0BBFB, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		620AF2D45A23D7B7EB55E33B /* clCricketKeyboard */ = {isa = XCConfigurationList; buildConfigurations = (2204A7C1B88F1533FC301634, C5914C0A592A3589B30229C6, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		7C13BE37A7296620667CBD0E /* clCricketUITests */ = {isa = XCConfigurationList; buildConfigurations = (F52BDCC7EBE2291596F94B8E, E61C3BA8F4BD13DA828B6FCF, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		C90A704AFEE19AEC9A5C32F0 /* clCricketActivity */ = {isa = XCConfigurationList; buildConfigurations = (D895BD834437039C8B29E843, E81385585EEF89195C3B053E, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 2B8B4B3409294DAE5AC06FDF;
+}

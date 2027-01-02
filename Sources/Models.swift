@@ -110,14 +110,19 @@ struct SpeechPack: Codable, Identifiable {
     defer { try? fm.removeItem(at: staging) }
     try Data().write(to: staging)
     let output = try FileHandle(forWritingTo: staging)
-    let unzip = Process()
-    unzip.executableURL = URL(fileURLWithPath: "/usr/bin/gzip")
-    unzip.arguments = ["-dc", archive.path]
-    unzip.standardOutput = output
-    try unzip.run()
-    unzip.waitUntilExit()
-    try output.close()
-    guard unzip.terminationStatus == 0 else { throw Failure("Could not unpack model.") }
+    #if os(macOS)
+      let unzip = Process()
+      unzip.executableURL = URL(fileURLWithPath: "/usr/bin/gzip")
+      unzip.arguments = ["-dc", archive.path]
+      unzip.standardOutput = output
+      try unzip.run()
+      unzip.waitUntilExit()
+      try output.close()
+      guard unzip.terminationStatus == 0 else { throw Failure("Could not unpack model.") }
+    #else
+      try Gunzip.expand(data, to: output)
+      try output.close()
+    #endif
     let codes = try await engine.languages(at: staging)
     guard languages.allSatisfy(codes.contains) else { throw Failure("Language mismatch.") }
     try Task.checkCancellation()
@@ -127,6 +132,7 @@ struct SpeechPack: Codable, Identifiable {
   }
 }
 
+#if os(macOS)
 extension App {
   func importModel(at url: URL) async throws -> [String] {
     guard url.isFileURL, url.pathExtension.lowercased() == "tzf",
@@ -435,3 +441,4 @@ private struct ConnectionGlint: View {
     }
   }
 }
+#endif
