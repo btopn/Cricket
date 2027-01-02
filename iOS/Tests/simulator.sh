@@ -19,6 +19,9 @@ xcrun simctl bootstatus "$udid" -b
 xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
 xcrun simctl install "$udid" .build/ios-derived/Build/Products/Debug-iphonesimulator/Cricket.app
 xcrun simctl privacy "$udid" grant microphone "$id"
+xcrun simctl spawn "$udid" pluginkit -m -v -p com.apple.keyboard-service || true
+ls -R .build/ios-derived/Build/Products/Debug-iphonesimulator/Cricket.app/PlugIns
+codesign -d --entitlements - .build/ios-derived/Build/Products/Debug-iphonesimulator/Cricket.app/PlugIns/CricketKeyboard.appex || true
 # Skip Apple's tips. The test turns on the Cricket keyboard in Settings.
 xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 walk() {
@@ -32,6 +35,7 @@ setup=0
 walk -resultBundlePath .build/setup.xcresult -only-testing:CricketUITests/Walkthrough/test1Setup || setup=$?
 if [[ $setup != 0 ]]; then
   xcrun simctl spawn "$udid" defaults write -g AppleKeyboards -array "en_US@sw=QWERTY;hw=Automatic" "$id.keyboard" "emoji@sw=Emoji"
+  xcrun simctl spawn "$udid" pluginkit -e use -i "$id.keyboard" || true
   xcrun simctl shutdown "$udid" && xcrun simctl boot "$udid" && xcrun simctl bootstatus "$udid" -b
   xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
 fi

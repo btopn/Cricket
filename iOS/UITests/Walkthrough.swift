@@ -88,7 +88,10 @@ final class Walkthrough: XCTestCase {
 
   // Page titles can repeat a row's name, so ignore anything in the top bar.
   private func open(_ name: String, in settings: XCUIApplication, line: UInt = #line) {
-    let matches = settings.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name))
+    let kinds: [XCUIElement.ElementType] = [.staticText, .button, .cell]
+    let matches = settings.descendants(matching: .any).matching(
+      NSPredicate(
+        format: "label BEGINSWITH %@ AND elementType IN %@", name, kinds.map(\.rawValue)))
     func row() -> XCUIElement? {
       let rows = matches.allElementsBoundByIndex.filter { $0.frame.minY > 120 }
       return rows.first { $0.label == name } ?? rows.first
@@ -97,7 +100,8 @@ final class Walkthrough: XCTestCase {
     for _ in 0..<5 {
       if let row = row(), row.frame.maxY < 780 {
         row.tap()
-        return wait(1)
+        wait(1)
+        return shoot("step-\(name)")
       }
       settings.swipeUp(velocity: .slow)
       wait(1)
